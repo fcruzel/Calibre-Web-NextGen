@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { BookOpen, BookCheck, BookPlus, Check, EyeOff, List, X, Star } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import type { Book, ListCustomColumnDefinition } from '../lib/api';
@@ -125,6 +125,21 @@ function BookCardInner({
   const readTarget = getPrimaryReadTarget(book.id, book.formats, canRead);
   const coverActions = !selectable && !hideActions && membership !== 'unowned';
 
+  // The cover's natural width / height, read once the image loads. The 2:3 cover
+  // slot is the size limit; the frame takes the image's own shape inside it, and
+  // the cover actions overlay follows that frame (see .wrap in the stylesheet).
+  // Keyed by URL so a card reused for another cover starts from 2:3 again.
+  const [coverShape, setCoverShape] = useState<{ url: string; ratio: number } | null>(null);
+  const coverRatio = book.cover_url && coverShape?.url === book.cover_url ? coverShape.ratio : null;
+  const onCoverRatio = (ratio: number) => {
+    if (!book.cover_url) return;
+    const url = book.cover_url;
+    setCoverShape((prev) => (prev?.url === url && prev.ratio === ratio ? prev : { url, ratio }));
+  };
+  const wrapStyle = coverRatio
+    ? ({ ...style, '--cover-ratio': coverRatio } as React.CSSProperties)
+    : style;
+
   // Series name + position under the cover (fork #657, #673, #855). Series-heavy
   // libraries navigate by series and want it visible without clicking into each
   // book — parity with the classic view, which showed it under the cover. Shown
@@ -163,7 +178,8 @@ function BookCardInner({
   // the single wrapping control (link or toggle button) is the only tab stop.
   const cover = (
     <div className={styles.coverWrap}>
-      <BookCover coverUrl={book.cover_url} title={book.title} authors={book.authors} />
+      <BookCover coverUrl={book.cover_url} title={book.title} authors={book.authors}
+        fill onAspectRatio={onCoverRatio} />
       {/* One bottom-left row rather than three independently-positioned badges.
           `hiddenBadge` and `seriesBadge` were BOTH pinned to bottom-left, so a
           hidden book in a series view stacked them on top of each other; and
@@ -276,7 +292,7 @@ function BookCardInner({
   // valid here (a real button) and announces the selection state.
   if (selectable) {
     return (
-      <div className={styles.wrap} style={style} data-book-id={book.id}>
+      <div className={styles.wrap} style={wrapStyle} data-book-id={book.id}>
         <button
           type="button"
           draggable={shelfDraggable && !selectionDisabled && !shelfDrag?.busy}
@@ -311,7 +327,7 @@ function BookCardInner({
   const hasAddAction = !!onAddToLibrary;
 
   return (
-    <div className={styles.wrap} style={style} data-book-id={book.id}>
+    <div className={styles.wrap} style={wrapStyle} data-book-id={book.id}>
       {detailsEnabled ? (
         <Link href={`/book/${book.id}`} draggable={shelfDraggable && !selectionDisabled && !shelfDrag?.busy} onDragStart={event => shelfDrag?.nativeStart(book, event)} onDragEnd={() => shelfDrag?.cancel()} className={styles.card} aria-label={t('Open details for {title}', { title: book.title })}>
           {cover}{info}

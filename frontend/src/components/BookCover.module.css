@@ -2,7 +2,9 @@
    edge of its own and reads as "swallowed" by the page. The hairline gives every
    cover a definite edge on every theme. It lives on the frame (not the <img>) so
    the letterboxed matte from #660 is enclosed too, and so the fallback card
-   inherits one border instead of stacking a second one inside it. */
+   inherits one border instead of stacking a second one inside it.
+   No drop shadow: covers sit flat on the page, and the hairline alone gives
+   them their edge. */
 .wrap {
   aspect-ratio: 2 / 3;
   container-type: inline-size;
@@ -10,8 +12,14 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  box-shadow: var(--cover-shadow);
   background: var(--surface-2);
+}
+
+/* The parent owns the size (BookCard's natural-ratio cover frame). */
+.wrapFill {
+  aspect-ratio: auto;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .img {
