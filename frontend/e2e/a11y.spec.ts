@@ -348,11 +348,15 @@ test('book-card destinations are sibling tab stops; selection remains one toggle
   const bookLink = page.locator('a[aria-label^="Open details for"]').first();
   await expect(bookLink.locator('a, button, [tabindex]:not([tabindex="-1"])')).toHaveCount(0);
   const card = bookLink.locator('xpath=..');
-  const seriesLink = card.locator('a[data-testid="book-card-series"]');
-  if (await seriesLink.count()) {
+  // The author and series links under the title follow the book link in order.
+  const metaLinks = card.locator('[data-testid="book-card-meta"] a');
+  const count = await metaLinks.count();
+  if (count) {
     await bookLink.focus();
-    await page.keyboard.press('Tab');
-    await expect(seriesLink).toBeFocused();
+    for (let i = 0; i < count; i++) {
+      await page.keyboard.press('Tab');
+      await expect(metaLinks.nth(i)).toBeFocused();
+    }
   }
 });
 

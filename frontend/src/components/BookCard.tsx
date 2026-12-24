@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { Fragment, memo, useState } from 'react';
 import { BookOpen, BookCheck, BookPlus, Check, EyeOff, List, X, Star } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import type { Book, ListCustomColumnDefinition } from '../lib/api';
@@ -6,7 +6,7 @@ import { useT, useI18n } from '../lib/i18n';
 import { BookCover } from './BookCover';
 import { BookStatusBadge } from './BookStatusBadge';
 import { getPrimaryReadTarget } from '../lib/readerTarget';
-import { formatAuthors } from '../lib/authors';
+import { AUTHOR_SEPARATOR, formatAuthors } from '../lib/authors';
 import { customFieldLines } from '../lib/customFieldLines';
 import { useTouchInput } from '../lib/useMediaQuery';
 import styles from './BookCard.module.css';
@@ -267,13 +267,30 @@ function BookCardInner({
   const info = (
     <div className={styles.info}>
       <p className={styles.title} dir="auto">{book.title}</p>
-      <p className={styles.author} dir="auto">{authorStr}</p>
-      {fieldLines.map((field) => (
-        <p key={field.id} className={styles.customField} dir="auto" title={field.text}>{field.text}</p>
-      ))}
     </div>
   );
 
+  // Author and series share one line under the title, each a link to its own
+  // page ("Lewis Carroll · Las aventur… #1"). The links are siblings of the card
+  // link, never inside it, and plain text where the card is a selection toggle
+  // or has no details page. Each author is linked only when the response carries
+  // an ID for every name, so a name can never point at another author's page.
+  const linkMeta = !selectable && detailsEnabled;
+  const authorIds = book.author_ids;
+  const linkAuthors = linkMeta && !!authorIds && authorIds.length === book.authors.length
+    && authorIds.every((id) => id != null);
+  const authorsEl = book.authors.length > 0 && (
+    <span className={styles.author} dir="auto" title={authorStr}>
+      {book.authors.map((name, i) => (
+        <Fragment key={i}>
+          {i > 0 && AUTHOR_SEPARATOR}
+          {linkAuthors
+            ? <Link href={`/authors/${authorIds![i]}`} className={styles.authorLink}>{name}</Link>
+            : name}
+        </Fragment>
+      ))}
+    </span>
+  );
   const seriesContent = seriesParts && (
     <>
       {seriesParts.before && <span className={styles.seriesIndex}>{seriesParts.before}</span>}
@@ -282,11 +299,26 @@ function BookCardInner({
     </>
   );
   const seriesTitle = seriesParts && seriesParts.before + seriesParts.name + seriesParts.after;
-  const seriesLine = seriesParts && (
-    <p className={styles.series} dir="auto" data-testid="book-card-series" title={seriesTitle!}>
+  const seriesEl = seriesParts && (linkMeta && book.series_id != null ? (
+    <Link href={`/series/${book.series_id}`} className={`${styles.series} ${styles.seriesLink}`}
+      dir="auto" data-testid="book-card-series" title={seriesTitle!}>
       {seriesContent}
+    </Link>
+  ) : (
+    <span className={styles.series} dir="auto" data-testid="book-card-series" title={seriesTitle!}>
+      {seriesContent}
+    </span>
+  ));
+  const metaLine = (authorsEl || seriesEl) && (
+    <p className={styles.meta} data-testid="book-card-meta">
+      {authorsEl}
+      {authorsEl && seriesEl && <span className={styles.metaSep} aria-hidden="true">·</span>}
+      {seriesEl}
     </p>
   );
+  const fields = fieldLines.map((field) => (
+    <p key={field.id} className={styles.customField} dir="auto" title={field.text}>{field.text}</p>
+  ));
 
   // Selection mode: the whole card is a single toggle button. aria-pressed is
   // valid here (a real button) and announces the selection state.
@@ -312,7 +344,8 @@ function BookCardInner({
         >
           {cover}
           {info}
-          {seriesLine}
+          {metaLine}
+          {fields}
         </button>
         {shelfDraggable && <div className={styles.coverCorner}>
           <ShelfDragHandle book={book} disabled={selectionDisabled || shelfDrag?.busy} />
@@ -321,8 +354,8 @@ function BookCardInner({
     );
   }
 
-  // The cover, title and author open the book; the series line keeps its own
-  // sibling destination. The cover actions live inside the cover's aspect-ratio
+  // The cover and title open the book; the author and series line below keeps
+  // its own sibling destinations. The cover actions live inside the cover's aspect-ratio
   // area, with the disclosure panel portaled outside a clipped book rail.
   const hasAddAction = !!onAddToLibrary;
 
@@ -335,14 +368,8 @@ function BookCardInner({
       ) : (
         <div className={styles.card} aria-label={book.title}>{cover}{info}</div>
       )}
-      {seriesLine && (detailsEnabled && book.series_id != null ? (
-        <Link href={`/series/${book.series_id}`} className={`${styles.series} ${styles.seriesLink}`}
-          dir="auto" data-testid="book-card-series" title={seriesTitle!}>
-          {seriesContent}
-        </Link>
-      ) : (
-        seriesLine
-      ))}
+      {metaLine}
+      {fields}
       {coverActions && <div className={styles.coverActions}>
         <BookCardActions book={book} readTarget={readTarget} quickEdit={quickEdit}
           onRemove={onRemove} removeLabel={removeLabel} shelfNames={shelves.map(shelf => shelf.name)} />

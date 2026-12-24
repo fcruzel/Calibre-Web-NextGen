@@ -164,6 +164,9 @@ export interface Book {
   id: number;
   title: string;
   authors: string[];
+  /** Author IDs in the same order as `authors`, so cards can link each name.
+   *  Absent from responses that do not carry it; cards then show plain names. */
+  author_ids?: (number | null)[];
   series: string | null;
   /** First associated series ID, for direct navigation from book cards. */
   series_id?: number | null;

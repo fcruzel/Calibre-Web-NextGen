@@ -4,6 +4,7 @@
 - **A book cover stays still under the mouse.** Hovering a book in the grid no longer raises the cover or draws the outline and shadow around it; the cover buttons still appear. Moving through the grid with the keyboard still raises and outlines the focused book.
 - **Book covers sit flat on the page.** Covers in the grid, the Discover strip and list thumbnails no longer cast a drop shadow; the thin border still marks their edge.
 - **New interface fonts: Fraunces and Commissioner.** Headings and book titles use Fraunces; everything else uses Commissioner. Both are bundled with the app, so no font is fetched from a third party. Book titles in list view, the table view, connected-device tiles, shelf reordering and the add-books list use Fraunces too. A font chosen in account settings still takes precedence; the picker's default entries now read "Default (Fraunces)" and "Default (Commissioner)".
+- **Author and series share one line under a book's title, and both are links.** A grid card reads "Lewis Carroll · Las aventur… #1" right below the title, with no empty line between them. Each author opens its author page and the series opens the series page, shown in the accent colour. When the line is too short the series name is cut first and its position always stays visible. The book list API now returns `author_ids` alongside `authors`.
 
 ### Added
 
