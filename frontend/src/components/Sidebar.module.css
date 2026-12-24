@@ -4,7 +4,7 @@
    / overflow it rendered transparent and couldn't scroll (#576). */
 .nav,
 .navOpen {
-  background: var(--surface-1);
+  background: var(--frame-bg);
   border-right: 1px solid var(--border);
   padding: var(--sp-4) var(--sp-3);
   overflow-y: auto;
@@ -171,7 +171,7 @@
     height: calc(100vh - var(--topbar-h));
     flex: 0 0 64px;
     box-sizing: border-box;
-    background: var(--surface-1);
+    background: var(--frame-bg);
     border-right: 1px solid var(--border);
     z-index: var(--z-overlay);
   }
@@ -237,7 +237,7 @@
   }
 
   :is(.nav, .navOpen):is(.pinned, :hover:not(.hoverSuppressed), :focus-within) .pinRow {
-    background: var(--surface-1);
+    background: var(--frame-bg);
     pointer-events: auto;
   }
 

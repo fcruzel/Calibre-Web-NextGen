@@ -4,9 +4,9 @@
   z-index: var(--z-bar);
   height: var(--topbar-h);
   box-sizing: border-box;
-  background: var(--surface-1);
+  /* The darkest zone; a hairline, not a shadow, separates it from the page. */
+  background: var(--bar-bg);
   border-bottom: 1px solid var(--border);
-  box-shadow: var(--elev-1);
   padding: 0 var(--sp-5);
   display: flex;
   align-items: center;

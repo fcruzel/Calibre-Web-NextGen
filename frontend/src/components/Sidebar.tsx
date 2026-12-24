@@ -30,6 +30,20 @@ const SYSTEM = [
 
 const DESKTOP_RAIL_QUERY = '(min-width: 768px) and (hover: hover) and (pointer: fine)';
 const SIDEBAR_PIN_KEY = 'cwng:sidebar-pinned';
+/** Wide enough that the open 220px sidebar still leaves the library plenty of
+ *  room: here the sidebar starts pinned open. Narrower desktops start with the
+ *  collapsed rail, and phones and tablets keep the drawer. */
+const WIDE_DESKTOP_QUERY = '(min-width: 1440px)';
+
+/** The pin as the reader last set it, or null when they never have. */
+function readPinChoice(): boolean | null {
+  try {
+    const v = localStorage.getItem(SIDEBAR_PIN_KEY);
+    return v === null ? null : v === '1';
+  } catch {
+    return null;
+  }
+}
 
 function isActive(location: string, href: string, exact?: boolean): boolean {
   if (exact) return location === href;
@@ -54,7 +68,19 @@ export function Sidebar({ open, onClose, onNavigate }: SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const update = useUpdateSidebar();
   const isDesktopRail = useMediaQuery(DESKTOP_RAIL_QUERY);
-  const [sidebarPinned, setSidebarPinned] = usePersistentBool(SIDEBAR_PIN_KEY, false);
+  // Pinned open by default on a wide desktop, collapsed below that. Once the
+  // reader pins or unpins, that choice holds at every desktop width.
+  const isWideDesktop = useMediaQuery(WIDE_DESKTOP_QUERY);
+  const [pinChoice, setPinChoice] = useState<boolean | null>(readPinChoice);
+  const sidebarPinned = pinChoice ?? isWideDesktop;
+  const setSidebarPinned = (next: boolean) => {
+    setPinChoice(next);
+    try {
+      localStorage.setItem(SIDEBAR_PIN_KEY, next ? '1' : '0');
+    } catch {
+      /* storage unavailable (private mode / quota): keep it for this visit */
+    }
+  };
   const [hoverSuppressed, setHoverSuppressed] = useState(false);
   const hoverExitObserved = useRef(false);
 

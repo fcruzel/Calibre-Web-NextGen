@@ -50,12 +50,13 @@
 .viewToggle button[aria-pressed='true'] { color: var(--accent-text); background: var(--accent-soft); }
 .viewToggle button:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
 
+/* "SERIES", "AUTHOR"…: a quiet label beside the name. */
 .kindLabel {
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: var(--fs-xs);
+  letter-spacing: 0.07em;
+  font-size: 0.6875rem;
   font-weight: var(--fw-semi);
-  color: var(--accent);
+  color: var(--text-muted);
   align-self: center;
 }
 .renameForm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); min-width: 0; }
@@ -73,22 +74,33 @@
   overflow-wrap: anywhere;
 }
 
+/* Book grid sizes per screen: desktop (1200px and up), tablet (601-1199px)
+   and phone (fixed column counts, below). --catalog-grid-min is the narrowest a
+   column may get; covers are the column's width (2:3 slot) and grow to fill the
+   row. --catalog-grid-gap is between columns, --catalog-row-gap between rows. */
 .grid {
-  --catalog-grid-gap: var(--sp-5);
-  --catalog-grid-min: 150px;
+  --catalog-grid-gap: 1.5rem;
+  --catalog-row-gap: 1.75rem;
+  --catalog-grid-min: 220px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--catalog-grid-min), 1fr));
   column-gap: var(--catalog-grid-gap);
   row-gap: 0;
 }
-.grid.density_comfortable { --catalog-grid-min: 180px; }
-.grid.density_compact { --catalog-grid-gap: var(--sp-4); --catalog-grid-min: 140px; }
-.grid.density_dense { --catalog-grid-gap: var(--sp-3); --catalog-grid-min: 110px; }
+.grid.density_comfortable { --catalog-grid-gap: 1.75rem; --catalog-row-gap: 2rem; --catalog-grid-min: 270px; }
+.grid.density_compact { --catalog-grid-min: 215px; }
+.grid.density_dense { --catalog-grid-gap: var(--sp-4); --catalog-row-gap: 1.25rem; --catalog-grid-min: 170px; }
+@media (max-width: 1199px) {
+  .grid { --catalog-grid-gap: 1.125rem; --catalog-row-gap: 1.5rem; --catalog-grid-min: 170px; }
+  .grid.density_comfortable { --catalog-grid-gap: 1.25rem; --catalog-row-gap: 1.75rem; --catalog-grid-min: 200px; }
+  .grid.density_compact { --catalog-grid-min: 160px; }
+  .grid.density_dense { --catalog-grid-gap: var(--sp-3); --catalog-row-gap: 1.125rem; --catalog-grid-min: 130px; }
+}
 .virtualRow {
   display: grid;
   grid-column: 1 / -1;
   column-gap: var(--catalog-grid-gap);
-  padding-bottom: var(--catalog-grid-gap);
+  padding-bottom: var(--catalog-row-gap, var(--catalog-grid-gap));
 }
 .virtualSpacer {
   grid-column: 1 / -1;
@@ -346,10 +358,10 @@ p.count { margin: 0 0 var(--sp-3); }
 @media (max-width: 600px) {
   /* Doubled class beats the density selectors above (0,2,0), so the 0px
      minimum actually lands on the fixed-track mobile layouts. */
-  .grid.grid { --catalog-grid-min: 0px; }
+  .grid.grid { --catalog-grid-min: 0px; --catalog-grid-gap: var(--sp-4); --catalog-row-gap: 1.625rem; }
   .grid.density_comfortable { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.density_compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .grid.density_dense { --catalog-grid-gap: var(--sp-2); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid.grid.density_dense { --catalog-grid-gap: var(--sp-2); --catalog-row-gap: 1.25rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* Read-status segmented control */
