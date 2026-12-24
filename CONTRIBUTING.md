@@ -55,7 +55,16 @@ npm run build
 cd ..
 ```
 
-The mounted `cps/` directory then exposes the new bundle to the running container. Stop the environment with `docker compose -f docker-compose.override.yml down`.
+The mounted `cps/` directory then exposes the new bundle to the running container.
+
+For frontend work, the Vite dev server can hot-reload against that running container instead, so edits show without a rebuild or a page reload:
+
+```bash
+cd frontend
+CWNG_DEV_BACKEND=http://localhost:8083 npm run dev
+```
+
+Open `http://localhost:5173/app`. Vite serves the frontend source and forwards everything else (API, sign-in, covers, readers) to the server, which also supplies the `/app` page itself. Without `CWNG_DEV_BACKEND`, `npm run dev` is unchanged, and `npm run build` never uses it. Python changes still need a container restart. Stop the environment with `docker compose -f docker-compose.override.yml down`.
 
 ## Running tests locally
 
