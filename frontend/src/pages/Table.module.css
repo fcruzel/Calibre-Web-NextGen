@@ -60,7 +60,7 @@
 /* #987 — hairline edge so a cover matching the row surface stays visible. */
 .coverThumb { width: 48px; height: 72px; object-fit: cover; border: 1px solid var(--border); border-radius: var(--r-sm); display: block; }
 .coverThumbEmpty { width: 48px; height: 72px; background: var(--surface-2, var(--surface-1)); border-radius: var(--r-sm); }
-.titleLink { color: var(--text); font-weight: 600; }
+.titleLink { font-family: var(--font-display); color: var(--text); font-weight: 600; }
 .titleLink:hover { color: var(--accent); }
 .titleCell { min-width: 140px; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .inlineEdit { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; color: var(--text-muted); border-radius: var(--r-sm); }

@@ -19,19 +19,18 @@ const SANS = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
-// Body text. Default is the theme's System sans (tokens.css --font-body, #641).
+// Body text. Default is Commissioner (tokens.css --font-body).
 export const UI_BODY_FONTS: FontPreset[] = [
-  { key: '', label: 'Default (System Sans-Serif)', stack: '' },
+  { key: '', label: 'Default (Commissioner)', stack: '' },
   { key: 'system-sans', label: 'System Sans-Serif', stack: SANS },
   { key: 'serif', label: 'Bookish Serif', stack: SERIF },
   { key: 'mono', label: 'Monospace', stack: MONO },
 ];
 
-// Display / headings. Default is the System sans (tokens.css --font-display,
-// #641). 'serif' is offered explicitly so the bookish serif that used to be the
-// display default stays reachable for anyone who preferred it.
+// Display / headings and book titles. Default is Fraunces (tokens.css
+// --font-display). 'system-sans' keeps the earlier sans headings reachable.
 export const UI_DISPLAY_FONTS: FontPreset[] = [
-  { key: '', label: 'Default (System Sans-Serif)', stack: '' },
+  { key: '', label: 'Default (Fraunces)', stack: '' },
   { key: 'system-sans', label: 'System Sans-Serif', stack: SANS },
   { key: 'serif', label: 'Bookish Serif', stack: SERIF },
   { key: 'mono', label: 'Monospace', stack: MONO },

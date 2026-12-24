@@ -1,3 +1,8 @@
+// Interface fonts, bundled with the app (no third-party font requests).
+// Fraunces with its optical-size axis: headings and book titles. Commissioner:
+// everything else. Families: 'Fraunces Variable', 'Commissioner Variable'.
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/commissioner';
 import './styles/tokens.css';
 import './styles/global.css';
 import React from 'react';

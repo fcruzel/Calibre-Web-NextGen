@@ -24,7 +24,7 @@ button.row:focus-visible, .seriesLink:focus-visible { outline: 2px solid var(--a
 .cover { display: block; width: 40px; }
 .info { display: flex; min-width: 0; flex-direction: column; gap: var(--sp-1); }
 .info strong, .open, .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.info strong, .open { font-weight: var(--fw-semi); }
+.info strong, .open { font-family: var(--font-display); font-weight: var(--fw-semi); }
 .open { color: var(--text); }
 /* The title's link covers the row; the series link and the menu sit above it. */
 .open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-md); }

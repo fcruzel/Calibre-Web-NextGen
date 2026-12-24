@@ -89,13 +89,12 @@
   --cover-control-border: rgba(255, 255, 255, 0.72);
   --overlay-backdrop: rgba(8, 12, 16, 0.66);
 
-  /* ---- Typography (#641: the readable System sans is the default for both
-          display and body — it matches the classic UI and what multiple users
-          asked for. The bookish serif and other faces stay one click away in
-          the account font picker; keep these two stacks in step with the
-          `SANS` const in frontend/src/lib/fonts.ts.) ---- */
-  --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-body:    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* ---- Typography. Fraunces for headings and book titles, Commissioner for
+          everything else; both are bundled (main.tsx), and the fallbacks are
+          the `SERIF` and `SANS` stacks in frontend/src/lib/fonts.ts. The other
+          faces stay one click away in the account font picker. ---- */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-body:    'Commissioner Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --fs-xs:   0.75rem;   /* 12 */
   --fs-sm:   0.8125rem; /* 13 */

@@ -30,6 +30,7 @@
 .tileLink { display: flex; flex-direction: column; gap: var(--sp-1); color: inherit; }
 .cover { width: 100%; }  /* BookCover draws its own framed 2:3 tile and no-cover fallback */
 .tileTitle {
+  font-family: var(--font-display);
   color: var(--text);
   font-size: var(--fs-sm);
   overflow: hidden;
