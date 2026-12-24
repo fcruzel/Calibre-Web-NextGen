@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 /*
- * Fork issue #2147: on a New UI book card the series line was one line, so a
- * name that did not fit was ellipsised ("The Lord of the Rin…") where the
- * classic view wraps it. #2051 already pinned the position beside the name; this
- * lets the name itself take a second line before it is ellipsised.
+ * The series shares one line with the author under the title
+ * ("Lewis Carroll · Las aventur… #1"). This replaces #2147, which let a long
+ * name wrap to a second line: the name now stays on one line and is ellipsised,
+ * while #2051 keeps the position beside it (series-index-survives-truncation).
  *
- * The line keeps a two-line height whether the name needs one line or two, so
- * neighbouring cards keep the same baseline (the title does the same, #863).
+ * A short and a long name give a line of the same height: one line, never two.
  *
  * Seed-independent: the first two books of the catalog response are rewritten
  * to carry a short and a two-line series name at position 4.
@@ -20,7 +19,7 @@ const WRAPPING_SERIES = 'Chronicles of the Seventh Kingdom';
 // rewrite below fails on a request that was cut off, and the test with it.
 test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 
-test('#2147 a series name wraps to a second line before it is ellipsised', async ({ page }) => {
+test('a long series name stays on the author line and is ellipsised', async ({ page }) => {
   const targets: Record<number, string> = {};
   await page.route(/\/api\/v1\/books(\?|$)/, async (route) => {
     const response = await route.fetch();
@@ -35,9 +34,9 @@ test('#2147 a series name wraps to a second line before it is ellipsised', async
       if (targets[item.id]) {
         item.series = targets[item.id];
         item.series_index = 4;
-        // A series id makes the card render the line as a link to the series
+        // A series id makes the card render the series as a link to the series
         // page, which is what a real library shows. The link variant carries
-        // its own min-height, so the reserved height has to hold there.
+        // its own min-height, so the one-line height has to hold there.
         item.series_id = 999_000 + item.id;
       }
     }
@@ -55,19 +54,18 @@ test('#2147 a series name wraps to a second line before it is ellipsised', async
       .find((s) => (s.textContent ?? '').includes('Seventh'))!;
     const lineHeight = parseFloat(getComputedStyle(nameEl).lineHeight);
     return {
-      lines: Math.round(nameEl.scrollHeight / lineHeight),
       visibleLines: Math.round(nameEl.clientHeight / lineHeight),
+      ellipsised: nameEl.scrollWidth > nameEl.clientWidth,
       cardWidth: el.getBoundingClientRect().width,
     };
   });
 
-  // Whether this name needs two lines or three depends on the card width and
-  // the platform's font metrics, so the check is on what the user sees: the
-  // name gets a second line instead of being cut on the first, and never more
-  // than two, so the card layout stays fixed.
-  expect(m.visibleLines, `the name shows on two lines, not one: ${JSON.stringify(m)}`).toBe(2);
+  expect(m.visibleLines, `the name shows on one line: ${JSON.stringify(m)}`).toBe(1);
+  expect(m.ellipsised, `a name too long for the line is ellipsised: ${JSON.stringify(m)}`).toBe(true);
 
-  // The line reserves the same height whether the name needs one line or two.
+  // The series sits on the author's line, which has the same height either way.
+  const meta = wrapLine.locator('xpath=..');
+  await expect(meta).toHaveAttribute('data-testid', 'book-card-meta');
   const [shortBox, wrapBox] = await Promise.all([shortLine.boundingBox(), wrapLine.boundingBox()]);
   expect(shortBox && wrapBox).toBeTruthy();
   expect(Math.abs(shortBox!.height - wrapBox!.height)).toBeLessThan(1);
