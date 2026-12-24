@@ -3,8 +3,10 @@
    this themselves. */
 .page {
   --page-gutter: var(--sp-5);
-  /* Grids and tables. The title always starts at this column's left edge. */
-  --page-wide: 84.5rem;
+  /* Grids and tables use the whole window, less the gutters: 100% of the page
+     lets the middle column take all the room the gutters leave. The title
+     always starts at this column's left edge, on every page. */
+  --page-wide: 100%;
   /* Forms and reading: about 100 characters of body text. */
   --page-text: 45rem;
   position: relative;
@@ -135,7 +137,12 @@
 /* The header stops with the text, so its buttons stay beside what they act on. */
 .text > .header, .text > .body { max-width: var(--page-text); }
 
+/* Distance from the page content to the sidebar and the window edge: 40px on
+   a desktop, 24px on a tablet, 15px on a phone. */
+@media (min-width: 1200px) {
+  .page { --page-gutter: 2.5rem; }
+}
 @media (max-width: 600px) {
-  .page { --page-gutter: var(--sp-3); }
+  .page { --page-gutter: 0.9375rem; }
   .header { margin-bottom: var(--sp-3); }
 }

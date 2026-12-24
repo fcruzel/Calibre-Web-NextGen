@@ -18,48 +18,51 @@
      accents ≥3:1 — see the contrast table in the PR / theme design note. */
   color-scheme: dark;
 
-  /* ---- Color: surfaces (deep blue-charcoal, layered for depth) ---- */
-  --bg:            #141c24;   /* page base (slightly deeper than legacy #161f27) */
-  --bg-glow:       #1a2733;   /* top atmosphere of the page gradient */
-  --surface-1:     #1b2530;   /* cards, bars */
-  --surface-2:     #222e3a;   /* raised / hover */
-  --surface-3:     #2a3845;   /* inputs, wells */
-  --border:        #2c3a47;   /* hairline separators */
-  --border-strong: #3a4a59;
+  /* ---- Color: surfaces. Blue-grey zones, darkest at the top and lightening
+          inwards: top bar (--bar-bg), sidebar (--frame-bg), page (--bg),
+          cards (--surface-1). Same hairline on every edge. The two zone
+          tokens fall back to --surface-1 in every other theme. ---- */
+  --bar-bg:        var(--surface-1);
+  --frame-bg:      var(--surface-1);
+  --bg:            #222c33;   /* page */
+  --bg-glow:       #222c33;   /* flat page: no glow */
+  --surface-1:     #2a363f;   /* cards, menus */
+  --surface-2:     #33414b;   /* raised / hover */
+  --surface-3:     #2f3c46;   /* inputs, wells */
+  --border:        rgba(255, 255, 255, 0.09);   /* hairline separators */
+  --border-strong: rgba(255, 255, 255, 0.24);
 
-  /* ---- Color: amber accent (the caliBlur signature) ---- */
-  --accent:        #cc7b19;
-  --accent-hover:  #e0902a;
-  --accent-press:  #b86d12;
-  --accent-soft:   rgba(204, 123, 25, 0.14);  /* tinted fills, focus halos */
+  /* ---- Color: amber accent, the warm complement of the blue-grey ---- */
+  --accent:        #f2b33d;
+  --accent-hover:  #f7c96f;
+  --accent-press:  #dc9d28;
+  --accent-soft:   rgba(242, 179, 61, 0.16);  /* tinted fills, focus halos */
   /* Shelf picker rows: accent tints strong enough to see, still 4.5:1 for text. */
   --shelf-row-hover: color-mix(in srgb, var(--accent) 32%, var(--surface-2));
   --shelf-row-press: color-mix(in srgb, var(--accent) 52%, var(--surface-2));
-  --accent-ring:   rgba(224, 144, 42, 0.55);  /* focus-visible ring */
-  /* Amber TEXT on a tinted/dark surface (active nav, badges). --accent as text
-     on --accent-soft is only 3.95:1; this brighter amber clears AA (≥4.5:1).
-     SC 1.4.3 — do not use --accent for small text on a raised/tinted surface. */
-  --accent-text:   #e6a13f;
+  --accent-ring:   rgba(242, 179, 61, 0.65);  /* focus-visible ring */
+  /* Amber TEXT on dark and tinted surfaces (active nav, series, badges):
+     5.88:1 on --accent-soft over the page, 6.08:1 on --surface-2. SC 1.4.3. */
+  --accent-text:   #f0bd62;
 
-  /* ---- Color: text (warm paper-white, not clinical grey) ---- */
-  --text:          #ece8e1;
-  --text-muted:    #9aa7b2;
-  /* WCAG 2.2 AA (SC 1.4.3): faint text must clear 4.5:1 on the lightest surface
-     it lands on (--surface-3 #2a3845). #94a1af = 4.56:1 there; the prior #6d7b87
-     failed universally (2.76–3.96:1). Do NOT darken past this without recomputing. */
-  --text-faint:    #94a1af;
-  --on-accent:     #1a1206;   /* text on amber fills */
+  /* ---- Color: text. WCAG 2.2 AA (SC 1.4.3) on every surface, lightest is
+          --surface-2: text 9.05:1, muted 5.07:1, faint 4.58:1. Recompute
+          before darkening any of them. ---- */
+  --text:          #e9eff2;
+  --text-muted:    #a9b6bf;
+  --text-faint:    #a0adb7;
+  --on-accent:     #0b0f12;   /* text on amber fills: 10.35:1 */
 
-  /* ---- Color: HelpBanner (deliberately teal, separate from amber accent) ---- */
-  --hb-bg-start:       #173842;
-  --hb-bg-mid:         #18484a;
-  --hb-bg-end:         #1a4f49;
-  --hb-edge:           #3a8f86;
-  --hb-text:           #d7f1ed;
-  --hb-strong:         #ffffff;
-  --hb-icon:           #6fd8cb;
-  --hb-link-hover:     #a5ecff;
-  --hb-focus:          #dff7ff;
+  /* ---- Color: HelpBanner, toned to the page greys with an amber edge ---- */
+  --hb-bg-start:       #1b242a;
+  --hb-bg-mid:         #1b242a;
+  --hb-bg-end:         #1b242a;
+  --hb-edge:           #f2b33d;
+  --hb-text:           #a9b6bf;
+  --hb-strong:         #f0bd62;
+  --hb-icon:           #f2b33d;
+  --hb-link-hover:     #f8d593;
+  --hb-focus:          #f2b33d;
   --hb-close-hover:    rgba(255, 255, 255, 0.12);
   --hb-support-bg-start:   #07384d;
   --hb-support-bg-mid:     #08465e;
@@ -119,8 +122,8 @@
 
   /* ---- Radii ---- */
   --r-sm:  6px;
-  --r-md:  10px;
-  --r-lg:  16px;
+  --r-md:  8px;    /* buttons, inputs, covers */
+  --r-lg:  12px;   /* cards, menus, dialogs */
   --r-full: 999px;
 
   /* ---- Elevation (soft, low-opacity — dark-theme appropriate) ---- */
@@ -153,9 +156,13 @@
    checker (0 hard-AA failures across all five concrete themes).
    ============================================================================ */
 
-/* Dark — explicit alias of :root so data-theme="dark" is unambiguous. */
-:root[data-theme="dark"] {
+/* Dark — explicit alias of :root so data-theme="dark" is unambiguous. Only
+   Dark has separate top-bar and sidebar tones (darker than the page). */
+:root[data-theme="dark"],
+:root:not([data-theme]) {
   color-scheme: dark;
+  --bar-bg:   #11171b;
+  --frame-bg: #1b242a;
 }
 
 /* Light — warm paper, near-black warm text, darkened amber for AA on white. */
@@ -313,16 +320,16 @@
   --surface-3:     #1e2731;
   --border:        #232f3a;
   --border-strong: #55677b;
-  --accent:        #cc7b19;
-  --accent-hover:  #e0902a;
-  --accent-press:  #b86d12;
-  --accent-soft:   rgba(204, 123, 25, 0.14);
-  --accent-ring:   rgba(224, 144, 42, 0.55);
-  --accent-text:   #e6a13f;
+  --accent:        #f2b33d;
+  --accent-hover:  #f7c96f;
+  --accent-press:  #dc9d28;
+  --accent-soft:   rgba(242, 179, 61, 0.16);
+  --accent-ring:   rgba(242, 179, 61, 0.65);
+  --accent-text:   #f0bd62;
   --text:          #ece8e1;
   --text-muted:    #a6b2bd;
   --text-faint:    #98a4af;
-  --on-accent:     #1a1206;
+  --on-accent:     #0b0f12;
   --hb-bg-start:       #173842;
   --hb-bg-mid:         #18484a;
   --hb-bg-end:         #1a4f49;
