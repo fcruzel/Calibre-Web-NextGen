@@ -32,7 +32,7 @@ def test_open_drawer_has_background_and_scroll():
     # Find the base block that declares the background.
     sel, block = None, None
     for m in re.finditer(r"([^{}]+)\{([^}]*)\}", CSS):
-        if "background: var(--surface-1)" in m.group(2) and "overflow-y" in m.group(2):
+        if "background: var(--frame-bg)" in m.group(2) and "overflow-y" in m.group(2):
             sel, block = m.group(1), m.group(2)
             break
     assert block is not None, "no base nav block with background+overflow-y found"

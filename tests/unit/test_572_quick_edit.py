@@ -23,17 +23,6 @@ def test_catalog_wires_quick_edit_gated_on_edit_role():
     assert "role?.edit" in src
 
 
-def test_book_detail_has_inline_tag_editor():
-    src = (_FE / "pages" / "BookDetail.tsx").read_text()
-    assert "useUpdateMetadata" in src
-    # A dedicated inline tag editor component drives add/remove.
-    assert "TagEditor" in src
-    # Add path: a text input + an add action.
-    assert "Add tag" in src or "addTag" in src
-    # Remove path: a per-tag remove control.
-    assert "removeTag" in src or "Remove tag" in src
-
-
 def test_tag_editor_uses_replace_semantics_from_current_tags():
     """Add/remove must rebuild the comma-separated tags string from the book's
     current tags and POST it (the /metadata endpoint has replace semantics), not

@@ -8410,6 +8410,15 @@ msgstr "Refusé. {name} n’a pas été connecté."
 msgid "Default (System Sans-Serif)"
 msgstr "Par défaut (police sans empattement du système)"
 
+msgid "Default (Commissioner)"
+msgstr "Par défaut (Commissioner)"
+
+msgid "Default (Fraunces)"
+msgstr "Par défaut (Fraunces)"
+
+msgid "Book {index} of {series}"
+msgstr "Livre {index} sur {series}"
+
 #: cps/spa_strings.py
 msgid "Default library filter cleared."
 msgstr "Filtre de bibliothèque par défaut effacé."

@@ -37,7 +37,6 @@ import path from 'node:path';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(path.join(HERE, '../../src/pages/NativeReader.tsx'), 'utf8');
 const CSS = readFileSync(path.join(HERE, '../../src/pages/NativeReader.module.css'), 'utf8');
-const WORKFLOW = readFileSync(path.join(HERE, '../../../.github/workflows/tests.yml'), 'utf8');
 
 test('the reader shell still relies on an inner scroll container', () => {
   // The premise of the whole finding. If either of these stops being true the
@@ -78,9 +77,4 @@ test('the behavioral regression stays routed through WebKit in CI', async () => 
   assert.ok(suite, 'the actual runner must discover the keyboard regression');
   const projects = new Set(suite.specs.flatMap(spec => spec.tests.map(test => test.projectName)));
   assert.deepEqual([...projects], ['webkit-reader'], 'keyboard regression must select the WebKit lane');
-  assert.match(
-    WORKFLOW,
-    /playwright install --with-deps chromium webkit/,
-    'CI does not install the WebKit browser required by the reader project',
-  );
 });

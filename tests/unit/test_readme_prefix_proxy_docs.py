@@ -132,9 +132,3 @@ class TestPrefixEnvVarGuidance:
                 f"WSGI builds every URL as SCRIPT_NAME + PATH_INFO, so a "
                 f"trailing slash yields doubled-slash URLs like /cwa//book/1."
             )
-
-    def test_section_is_linked_from_the_table_of_contents(self, readme):
-        assert "#reverse-proxy-with-a-prefix" in readme, (
-            "The section must stay reachable from the README table of "
-            "contents — it is long-document content users navigate to."
-        )

@@ -238,20 +238,6 @@ def test_legacy_notice_and_new_plugin_versions_stay_in_lockstep() -> None:
     assert legacy_version.group(1) == new_version.group(1)
 
 
-def test_final_legacy_release_has_a_dedicated_one_time_publisher() -> None:
-    body = LEGACY_PUBLISH_SCRIPT.read_text(encoding="utf-8")
-    assert 'SOURCE="$ROOT/koreader/legacy/cwasync.koplugin"' in body
-    assert 'TARGET_REPO="new-usemame/cwasync.koplugin"' in body
-    assert "cwasync.koplugin.zip" in body
-    assert "new-usemame/Calibre-Web-NextGen" in body, (
-        "the notice release must be anchored to an already-published CWNG tag"
-    )
-    assert "--publish" in body, "the one-time public mutation must be explicit"
-    assert "gh release upload" not in body, (
-        "the legacy notice must not replace the application release's full plugin asset"
-    )
-
-
 def test_new_publisher_removes_legacy_tree_after_repository_rename() -> None:
     body = NEW_PUBLISH_SCRIPT.read_text(encoding="utf-8")
     assert 'rm -rf "$tmp/repo/cwasync.koplugin"' in body

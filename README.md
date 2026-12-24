@@ -1,148 +1,22 @@
-<p align="center">
-  <img src="README_images/calibre-web-nextgen-banner.png" alt="Calibre-Web NextGen" width="520">
-</p>
+# Calibre-Web NextGen (personal fork)
 
-[![Latest release](https://img.shields.io/github/v/release/new-usemame/Calibre-Web-NextGen)](https://github.com/new-usemame/Calibre-Web-NextGen/releases/latest)
-[![Container](https://img.shields.io/badge/ghcr.io-calibre--web--nextgen-blue?logo=docker)](https://github.com/new-usemame/Calibre-Web-NextGen/pkgs/container/calibre-web-nextgen)
-[![Open issues](https://img.shields.io/github/issues/new-usemame/Calibre-Web-NextGen)](https://github.com/new-usemame/Calibre-Web-NextGen/issues)
-[![Sponsor](https://img.shields.io/badge/Sponsor-nothing%20paywalled-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/new-usemame)
-
-Calibre-Web-NextGen (CWNG) is a self-hosted ebook library you use from a browser, an e-reader or any OPDS app. It's built on [Calibre-Web-Automated](https://github.com/crocodilestick/Calibre-Web-Automated) (CWA) and works as a drop-in replacement for its Docker image. Community fixes and new features ship in frequent releases.
-
----
-
-## Switch from upstream CWA
-
-Stop CWA and back up its mounted config, Calibre library, and any ingest files you want to keep. Save the original Compose file with the backup. Record the running CWA image digest or save a local copy of that image so you can restore the same build later.
-
-Change one line in your compose file:
-
-```diff
-- image: crocodilestick/calibre-web-automated:latest
-+ image: ghcr.io/new-usemame/calibre-web-nextgen:latest
-```
-
-Then pull and recreate the container:
-
-```bash
-docker compose pull && docker compose up -d
-```
-
-Your library, settings, users, OAuth tokens and KOReader sync state live in your mounted volumes and carry over. NextGen applies database migrations to those volumes on startup.
-
-Run Docker from a NAS or a web UI instead of a terminal? Follow the step-by-step guide for your platform. Each one covers a fresh install and a switch from CWA, button by button: [Synology](docs/install/synology.md) · [Unraid](docs/install/unraid.md) · [Portainer](docs/install/portainer.md) · [TrueNAS SCALE](docs/install/truenas.md) · [all guides](docs/install/). If your screens don't match, [open an issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues) or [ask on Discord](https://discord.gg/B8NXZmcp32).
-
-### Returning to CWA
-
-Stop NextGen. Restore the pre-switch backups to separate folders, then point your original CWA configuration at those folders and start CWA with the saved image or digest. Keep the NextGen volumes as a copy of your newer data. Books and changes made after the backup will be absent from the restored CWA instance.
-
-NextGen renames the Kobo annotation table and moves Hardcover sync state to a separate table. A rollback needs the original database and library backup as well as the original image.
-
-- New install? Start with the [Quick start](#quick-start).
-- Found a bug? [File it here](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.yml).
-- Have an idea, even a half-formed one? [Open a feature request](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=feature_request.yml). No checklist required.
-- Setting up with an AI assistant? Point it at [`AI_README.md`](AI_README.md), a guide written for the assistant to follow, verify and hand back to you working.
-- AI does much of the development work on this fork and none of the work in the app you run. [How AI is used](#how-ai-is-used) explains the review gates.
-- Want to back the work? [Sponsor on GitHub](https://github.com/sponsors/new-usemame), one-time or monthly. Nothing is paywalled.
-
----
-
-## Progress tracker
-
-<!-- progress-tracker:start (regenerate with scripts/progress_tracker.py; do not hand-edit) -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="README_images/progress-throughput-dark.svg">
-  <img alt="Pull request throughput: 22 open, 2,266 closed since May 2026." src="README_images/progress-throughput-light.svg" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="README_images/progress-outcomes-dark.svg">
-  <img alt="Fix outcomes by week: 347 happy, 88 not fixed, 616 no reply." src="README_images/progress-outcomes-light.svg" width="100%">
-</picture>
-
-On December 25, 2026, 22 pull requests were open and 2,266 closed, 2,070 of them merged. Of 1,051 fixes delivered to a person, 33% heard back happy, 8% not fixed and 59% got no reply. When someone did answer, the answer was happy 80% of the time. 3 replies wait to be judged and are left out.
-
-A fix is one moment someone was told their problem was dealt with: a fix PR merged for their issue, their issue closed as done, their own PR merged or closed, or our note on an upstream CWA or Calibre-Web thread pointing them to a fix here. Happy means they then said it works or were content with it. Not fixed means they reopened it, said it is still broken in whole or part, or were unhappy with how it went. A contributor withdrawing their own PR is excluded from fix attempts. No reply means nothing came back. Replies are judged against [a written rubric](docs/progress-tracker/JUDGING.md) and source threads are reread when needed. Every verdict and the quote behind it are in [docs/progress-tracker](docs/progress-tracker/). Replies on Discord and Reddit are not counted.
-
-<details><summary>The numbers by month</summary>
-
-| Month | PRs opened | PRs closed | Open, daily average | Happy | Not fixed | No reply |
-|---|---:|---:|---:|---:|---:|---:|
-| May 2026 | 270 | 266 | 2 | 38 | 15 | 167 |
-| Jun 2026 | 168 | 168 | 4 | 32 | 13 | 26 |
-| Jul 2026 | 359 | 362 | 3 | 106 | 26 | 63 |
-| Aug 2026 | 578 | 573 | 11 | 36 | 14 | 67 |
-| Sep 2026 | 224 | 218 | 12 | 23 | 4 | 29 |
-| Oct 2026 | 277 | 239 | 34 | 45 | 7 | 58 |
-| Nov 2026 | 175 | 201 | 43 | 25 | 5 | 104 |
-| Dec 2026 | 237 | 239 | 24 | 42 | 4 | 102 |
-
-Regenerate with `python3 scripts/progress_tracker.py fetch`, then `queue`, judge the new replies, `apply` and `render`.
-
-</details>
-<!-- progress-tracker:end -->
-
----
-
-## Table of contents
-
-Prefer separate pages with a sidebar? The same guides are on the searchable [docs site](https://wiki.calibrewebnextgen.com) and in the [project wiki](https://github.com/new-usemame/Calibre-Web-NextGen/wiki).
-
-- [Why this fork exists](#why-this-fork-exists)
-- [What's included](#whats-included)
-- [Quick start](#quick-start)
-- [Full Docker Compose setup](#full-docker-compose-setup)
-  - [What goes in each volume](#what-goes-in-each-volume)
-  - [Running with Podman](#running-with-podman)
-- [NixOS](#nixos)
-- [First run](#first-run)
-- [Updating](#updating)
-- [Migrating](#migrating)
-  - [From upstream CWA](#from-upstream-cwa)
-  - [From stock Calibre-Web](#from-stock-calibre-web)
-- [Pair with Shelfmark](#pair-with-shelfmark)
-- [Common configurations](#common-configurations)
-  - [Network shares (NFS, SMB, ZFS)](#network-shares-nfs-smb-zfs)
-  - [Calibre desktop coexistence](#calibre-desktop-coexistence)
-  - [Calibre plugins (DeDRM and others)](#calibre-plugins-dedrm-and-others)
-  - [Reverse proxy / Cloudflare Tunnel](#reverse-proxy--cloudflare-tunnel)
-  - [Reverse proxy with a prefix](#reverse-proxy-with-a-prefix)
-  - [Hardcover metadata provider](#hardcover-metadata-provider)
-  - [KOReader sync](#koreader-sync)
-  - [Kobo sync](#kobo-sync)
-  - [Writable cache storage](#writable-cache-storage)
-- [Troubleshooting](#troubleshooting)
-- [Differences from upstream](#differences-from-upstream)
-- [Translations](#translations)
-- [Contributing](#contributing)
-- [Supporting the project](#supporting-the-project)
-- [How AI is used](#how-ai-is-used)
-- [Credits](#credits)
-
----
-
-## Why this fork exists
-
-The goal is to get fixes to users quickly. Community pull requests, including ones waiting in CWA's queue, are reviewed and merged here, and bugs reported here get fixed whether or not someone has sent a patch. Feature work follows what people ask for in the issue tracker, and all of it ships in regular releases.
+A self-hosted ebook library you use from a browser, an e-reader or any OPDS app. This is a personal fork of [Calibre-Web-NextGen](https://github.com/new-usemame/Calibre-Web-NextGen), itself built on [Calibre-Web-Automated](https://github.com/crocodilestick/Calibre-Web-Automated) (CWA). It is rebased on upstream from time to time, keeping its own changes on top: see [`CHANGELOG.md`](CHANGELOG.md) for the upstream version it is based on and what this fork changes, and [`DEVELOPMENT.md`](DEVELOPMENT.md) to work on it.
 
 ---
 
 ## What's included
 
-CWNG is built on CWA and adds the changes listed in [`CHANGES-vs-upstream.md`](CHANGES-vs-upstream.md). Some you'll notice:
+Some of what it adds over CWA:
 
 - A redesigned interface, the New UI, with the Classic interface still available.
-- A web reader for your browser and phone that reads aloud, looks up words, keeps highlights and bookmarks, and opens the books you keep on the device without a connection.
 - On a Kindle or any e-reader running KOReader, the plugin opens on your library's covers, downloads a book when you tap it, and syncs position, read status and highlights back. See [Your library on a Kindle](docs/koreader-kindle.md).
 - Kobo sync of the shelves you choose, which appear on the device as collections. See [Choosing which books go to your Kobo](docs/kobo-shelves.md).
 - [Reading status](docs/reading-status.md), [ratings](docs/personal-book-ratings.md) and [private reviews](docs/private-book-reviews.md) kept per account.
-- All your highlights and notes [in one export](docs/highlights-export.md), as a file or from a script that asks only for what changed. Highlights you made on a Kindle can be [brought over](docs/highlights-export.md#bring-highlights-in).
-- A personal library that fills itself by a rule, for you or for an account you manage, and a page with your year in books.
+- All your highlights and notes [in one export](docs/highlights-export.md), as a file or from a script that asks only for what changed.
 - Sharper covers for high-DPI e-readers, a [cover designer](docs/cover-designer.md) for books that have none, and [ISBN lookup inside book files](docs/file-isbn.md).
-- [Service tokens](docs/service-tokens.md) so an invitation service such as Wizarr can create and manage reader accounts, but not administrators, or anyone who can change your library unless you allow it.
+- [Service tokens](docs/service-tokens.md) so an invitation service such as Wizarr can create and manage reader accounts, but not administrators or anyone who can change your library.
 - [Book sources (Beta)](docs/book-sources.md): request books from OPDS catalogs and Newznab/Torznab indexers and have them imported through the normal ingest. New UI only, off by default.
 - A Docker healthcheck that also fails when the library database, the ingest service or the metadata-change service is down.
-- An update helper in the app that gives the exact update command for your setup.
 
 ---
 
@@ -162,7 +36,7 @@ You need Docker with Docker Compose.
    ```yaml
    services:
      calibre-web:
-       image: ghcr.io/new-usemame/calibre-web-nextgen:latest
+       image: ghcr.io/fcruzel/calibre-web-nextgen:latest
        container_name: calibre-web
        environment:
          - PUID=1000
@@ -198,7 +72,7 @@ A fuller compose file, with a comment on each option:
 ```yaml
 services:
   calibre-web:
-    image: ghcr.io/new-usemame/calibre-web-nextgen:latest
+    image: ghcr.io/fcruzel/calibre-web-nextgen:latest
     container_name: calibre-web
     environment:
       # Match your host user and group (run `id` to see them) so the
@@ -277,87 +151,16 @@ Keep all three as separate top-level folders. Nesting `ingest` inside `library` 
 
 Packaging CWNG outside Docker, as a distro package or a systemd service? [Runtime path overrides for packagers](docs/runtime-paths.md) covers the path variables and `dirs.json`.
 
-### Running with Podman
-
-The image is a standard OCI image, so Podman runs it unchanged:
-
-```bash
-podman run -d --name calibre-web \
-  -e PUID=1000 -e PGID=1000 -e TZ=America/New_York \
-  -p 8083:8083 \
-  -v /path/to/config:/config \
-  -v /path/to/library:/calibre-library \
-  -v /path/to/ingest:/cwa-book-ingest \
-  ghcr.io/new-usemame/calibre-web-nextgen:latest
-```
-
-**Rootless Podman:** let the container run as your own user, so your books and settings stay yours. Replace the `PUID`/`PGID` line (they have no effect here) with:
-
-```bash
-  --userns=keep-id:uid=1000,gid=1000 --user 1000:1000 -e TZ=America/New_York \
-```
-
-The config, library and ingest folders must be writable by your user. A user reported this kind of setup working on Podman 6.1, with group 100 instead of 1000.
-
-Podman also has its own automatic updates with rollback (`podman auto-update`).
-
----
-
-## NixOS
-
-The NixOS channel is community-maintained: the Docker image is the supported
-install, and @BeatLink is the contact for NixOS questions and issues.
-
-The repository is a Nix flake with a package and a NixOS module that runs the
-web app and its background services as systemd units:
-
-```nix
-{
-  inputs.calibre-web-nextgen.url = "github:new-usemame/Calibre-Web-NextGen";
-
-  outputs = { nixpkgs, calibre-web-nextgen, ... }: {
-    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
-      modules = [
-        calibre-web-nextgen.nixosModules.default
-        {
-          services.calibre-web-nextgen = {
-            enable = true;
-            libraryDir = "/srv/books/library";
-            ingestDir = "/srv/books/ingest";
-          };
-        }
-      ];
-    };
-  };
-}
-```
-
-State lives in `/var/lib/calibre-web-nextgen` (`configDir`). The library and
-ingest folders must already exist and be writable by the service user. On first
-start the service creates `app.db` and an empty library, as the container does.
-The web app listens on `127.0.0.1:8083` by default; `listenAddress`, `port`,
-`openFirewall` and `environment` cover the rest.
-
-Alongside `calibre-web-nextgen.service`, the module starts the ingest watcher,
-the metadata change detector, the nightly backup zipper, the cover-preview cache
-sweeper and the KOReader checksum backfill as `calibre-web-nextgen-*` units,
-from the same `scripts/services` bodies the container runs.
-
-`nix build` builds the package, `nix run` starts it with state in
-`~/.calibre-web-automated`, and `nix flake check` runs a NixOS VM test of the
-module.
-
----
 
 ## First run
 
 1. Open `http://your-host:8083`.
 2. Sign in as `admin` / `admin123`.
-3. Change the admin password on your account page.
-4. Under Admin → Basic settings, turn on **Enable Uploads**. Metadata fetch and cover-from-URL need it to write to your library.
+3. Change the admin password under Profile → Account.
+4. Under Admin → Edit Basic Configuration → Feature Configuration, turn on **Allow Uploads**. Metadata fetch and cover-from-URL need it to write to your library.
 5. Drop a book into your ingest folder. It appears in the library within a few seconds.
 
-The Admin area holds many optional switches, with a search on each page: auto-convert formats, automatic backups, the EPUB fixer and KOReader sync under **Import and automation**, Kobo sync and uploads under **Basic settings**, OAuth and other ways to sign in under **Security**. The [upstream CWA wiki](https://github.com/crocodilestick/Calibre-Web-Automated/wiki) documents them. For Generic OIDC credentials and endpoints managed by your deployment, see the [environment configuration guide](docs/OAUTH-ENVIRONMENT-CONFIGURATION.md).
+Admin → Settings holds many optional switches: auto-convert formats, automatic backups, the EPUB fixer, KOReader sync, OAuth and more. The [upstream CWA wiki](https://github.com/crocodilestick/Calibre-Web-Automated/wiki) documents them. For Generic OIDC credentials and endpoints managed by your deployment, see the [environment configuration guide](docs/OAUTH-ENVIRONMENT-CONFIGURATION.md).
 
 ---
 
@@ -369,14 +172,14 @@ Updating means pulling the new image and recreating the container. Your library,
 docker compose pull calibre-web && docker compose up -d calibre-web
 ```
 
-Use your own service name if it isn't `calibre-web`. On most NAS web UIs, a restart does **not** pull a new image. The [platform guides](docs/install/) show how to update on Synology, Unraid, Portainer and TrueNAS.
+Use your own service name if it isn't `calibre-web`. On most NAS web UIs, a restart does **not** pull a new image.
 
 To update automatically, run [Watchtower](https://github.com/nicholas-fedor/watchtower) (the maintained fork) next to CWNG. The label limits Watchtower to this one container, so your other containers are left alone:
 
 ```yaml
 services:
   calibre-web:
-    image: ghcr.io/new-usemame/calibre-web-nextgen:latest
+    image: ghcr.io/fcruzel/calibre-web-nextgen:latest
     labels: ["com.centurylinklabs.watchtower.enable=true"]
     # ...rest of your config
 
@@ -386,80 +189,6 @@ services:
     command: --label-enable --cleanup --interval 86400   # check daily, remove old images
     restart: unless-stopped
 ```
-
-In the app, the "Update available" banner's **Update now** button gives the right command for your setup (Compose, `docker run`, Unraid, Portainer or Synology).
-
----
-
-## Migrating
-
-### From upstream CWA
-
-Follow [Switch from upstream CWA](#switch-from-upstream-cwa) to back up your volumes and change the image. See [Returning to CWA](#returning-to-cwa) if you need to restore the previous installation.
-
-### From stock Calibre-Web
-
-1. Stop your Calibre-Web container.
-2. In the new compose file, point `/config` at the same folder Calibre-Web used for `/config`.
-3. Bind whatever was `/books` in Calibre-Web as `/calibre-library`.
-4. Give `/cwa-book-ingest` an empty folder. Stock Calibre-Web has no equivalent.
-5. Start the container.
-
-Users, settings and shelves carry over. The first start takes a few extra seconds while CWNG registers itself with the existing app database.
-
----
-
-## Pair with Shelfmark
-
-[Shelfmark](https://github.com/calibrain/shelfmark) by @calibrain is a self-hosted book search and request service. It searches torrent, usenet, IRC and direct sources from one page, hands the download to your client of choice, and drops the finished file into CWNG's ingest folder, where it's imported automatically. Requests are multi-user, so household readers can ask for books and you approve them.
-
-CWNG's own [Book sources (Beta)](docs/book-sources.md) covers OPDS catalogs and Newznab/Torznab indexers from the New UI. It has no Anna's Archive provider; for sources it doesn't cover, use Shelfmark.
-
-With My Library on, books that arrive through the shared ingest folder join the global library. The folder doesn't say who requested a book, so it isn't added to the requester's selection automatically. Readers with Global Library access can find it and add it there, and an administrator can add it for a managed account. Accounts in whole-library mode see permitted imports automatically.
-
-Add Shelfmark next to `calibre-web` in the same compose file:
-
-```yaml
-  shelfmark:
-    image: ghcr.io/calibrain/shelfmark:latest
-    container_name: shelfmark
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=America/New_York
-      - SEARCH_MODE=universal
-
-      # Read CWNG's app.db (read-only mount below) so users sign in
-      # to Shelfmark with their existing CWNG accounts.
-      - CWA_DB_PATH=/auth/cw-config/app.db
-
-      # Optional: shows a "Library" button in Shelfmark's header
-      # that links back to CWNG.
-      - CALIBRE_WEB_URL=http://your-host:8083
-
-    volumes:
-      - /path/to/shelfmark-config:/config
-
-      # Your CWNG config folder, read-only, for the sign-in integration.
-      - /path/to/cwa-config:/auth/cw-config:ro
-
-      # Shelfmark's destination folder is CWNG's ingest folder.
-      # Downloads land here and are imported on the next watch tick.
-      - /path/to/cwa-ingest:/books
-
-      # Using a torrent or usenet client? Mount its downloads folder
-      # at the same path you mounted in the client itself, so
-      # Shelfmark can find the completed file.
-      - /path/to/downloads:/downloads
-
-    ports:
-      - 8084:8084
-    restart: unless-stopped
-```
-
-For the way back, add Shelfmark under Admin → Library settings → Sidebar links. Everyone who is signed in to CWNG then has a link to it in the sidebar.
-
-Once Shelfmark is running, open it, choose **Settings → Security → Authentication Method → Calibre-Web Database**, then **Sync from Calibre-Web** to import your users. The [Shelfmark docs](https://github.com/calibrain/shelfmark#readme) cover Prowlarr, qBittorrent, SABnzbd and IRC setup.
 
 ---
 
@@ -519,7 +248,7 @@ CWNG ships no Calibre plugins, but it loads the ones you install: the same `.zip
    docker logs calibre-web 2>&1 | grep "Registered Calibre plugin"
    ```
 
-Plugins that need keys or an account (DeDRM wants your device keys, ACSM Input a ByteBooks ID) keep their settings in files next to the zips. Set the plugin up in Calibre desktop first, then copy its settings files (for example `plugins/dedrm.json` or the `plugins/ACSMInput/` folder) from your desktop Calibre configuration into the container's `plugins/` folder and restart. If you still use DeACSM, see [Moving from DeACSM to ACSM Input](docs/calibre-plugins.md#moving-from-deacsm-to-acsm-input) before June 2027.
+Plugins that need keys or an account (DeDRM wants your device keys, ACSM Input an Adobe login) keep their settings in files next to the zips. Set the plugin up in Calibre desktop first, then copy its settings files (for example `plugins/dedrm.json` or the `plugins/DeACSM/` folder) from your desktop Calibre configuration into the container's `plugins/` folder and restart.
 
 #### Adding or updating a plugin after first setup
 
@@ -613,7 +342,7 @@ For TLS, upload limits and the larger proxy buffers Kobo sync needs, see [`examp
    - HARDCOVER_TOKEN=eyJhbGciOiJIUzI1NiI...
    ```
 
-   Or paste it into Admin → Basic settings → Hardcover API Key.
+   Or paste it into Admin → Edit Basic Configuration → Hardcover API Key.
 3. Restart the container. Hardcover now appears in the Fetch Metadata dialog.
 
 To keep the token out of your compose file, point `HARDCOVER_TOKEN_FILE` at a file that contains only the token (Docker secrets style):
@@ -630,12 +359,12 @@ If you create a token with limited scopes, these are the ones CWNG uses ([Hardco
 
 | Token | Scopes |
 |---|---|
-| Server token (Basic settings or `HARDCOVER_TOKEN`) | `read:catalog`, `read:me` |
+| Server token (Basic Configuration or `HARDCOVER_TOKEN`) | `read:catalog`, `read:me` |
 | Each reader's own token | `read:catalog`, `read:me`, `read:library`, `write:library` |
 
 A reader's token needs `read:catalog` too, because metadata search tries it before the server token and sync looks up the current Hardcover book for an edition before writing.
 
-Turn on **Enable Hardcover Sync** once under Admin → Basic settings. That one switch controls both scheduled Hardcover ID fetching and Kobo/KOReader reading-progress sync. A declarative deployment can set it instead:
+Turn on **Enable Hardcover Sync** once under Admin → Edit Basic Configuration. That one switch controls both scheduled Hardcover ID fetching and Kobo/KOReader reading-progress sync. A declarative deployment can set it instead:
 
 ```yaml
 - HARDCOVER_SYNC_ENABLED=true
@@ -691,7 +420,7 @@ For books emailed to a reader, the **eReader attachment filename template** in t
 
 Read your library on a Kobo e-reader, with reading progress syncing both ways. Sync runs against your own server, so your library never leaves your network.
 
-1. In Admin → Basic settings, turn on **Enable Kobo sync**.
+1. In Admin → Edit Basic Configuration, turn on **Enable Kobo sync**.
 2. Open your user page (Admin → Users → your user, or your own profile) and click **Create/View** next to **Kobo Sync Token**. The dialog shows the exact `api_endpoint=` line for your account.
 3. Connect the Kobo to a computer over USB and open `.kobo/Kobo/Kobo eReader.conf` in a text editor. Add or replace the `api_endpoint=` line with the one from the dialog, save, and eject the device cleanly.
 4. Sync on the Kobo. Books on your Kobo Sync shelves appear on the device, and progress flows back to CWNG.
@@ -740,7 +469,7 @@ Larger libraries may need `128k`, `4 256k` and `256k`. In Nginx Proxy Manager, a
 
 Signing in to a Kobo account, or a factory reset, can rewrite the `api_endpoint=` line back to Kobo's own server, which sends sync to Kobo instead of your library. After signing in, re-check the line over USB and set it back if it changed. Many sideloaded setups stay signed out so the device stops resetting the endpoint.
 
-To use the Kobo Store and your library at the same time, turn on **Proxy unknown requests to Kobo Store** in Admin → Basic settings. With it off (the default), CWNG answers any request it doesn't recognize with an empty response. That's fine for a sideload-only device, but store features won't load. With it on, if the store refuses the calls a Kobo makes just before syncing, CWNG answers them empty, as it does with the setting off, and the log says `Kobo Store refused ...`. Store features still need a signed-in Kobo.
+To use the Kobo Store and your library at the same time, turn on **Proxy unknown requests to Kobo Store** in Admin → Edit Basic Configuration. With it off (the default), CWNG answers any request it doesn't recognize with an empty response. That's fine for a sideload-only device, but store features won't load. With it on, if the store refuses the calls a Kobo makes just before syncing, CWNG answers them empty, as it does with the setting off, and the log says `Kobo Store refused ...`. Store features still need a signed-in Kobo.
 
 ### Writable cache storage
 
@@ -806,120 +535,11 @@ The defaults are `admin` / `admin123`, lowercase. If you changed the password an
 
 ### Something else
 
-Search the [issue tracker](https://github.com/new-usemame/Calibre-Web-NextGen/issues) or [open a new issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new) with:
+Collect these before digging in:
 
 - the version: `docker exec calibre-web printenv CWA_INSTALLED_VERSION`
 - recent logs: `docker logs calibre-web 2>&1 | tail -50`
 - what you did and what you expected to happen
-
----
-
-## Differences from upstream
-
-What you get in Calibre-Web NextGen that Calibre-Web-Automated (CWA) doesn't have. Checked in December 2026 against the code of CWA v4.0.8, its newest release.
-
-| | CWA v4.0.8 | This build |
-|---|---|---|
-| Interface | Classic | A redesigned interface, or Classic if you prefer it |
-| Web reader | Reads books in the browser | Also keeps highlights and notes, reads aloud, looks up words and opens books you kept on the device without a connection |
-| KOReader plugin | Syncs reading progress | Also shows your library's covers, downloads a book when you tap it, and [syncs highlights and read status](docs/koreader-kindle.md) |
-| Highlights made on a Kobo | Can be sent to Hardcover | Also kept in your account, where you can [read and export them](docs/highlights-export.md) |
-| Highlights from a Kindle | No import | [Import `My Clippings.txt`](docs/highlights-export.md#bring-highlights-in) |
-| Reading status | Unread, reading, finished | Also [did not finish and on hold](docs/reading-status.md) |
-| Ratings and reviews | One library rating per book, shared by everyone | Also [your own rating](docs/personal-book-ratings.md) and a [private review](docs/private-book-reviews.md) per account |
-| Library per person | One shared library for all accounts, which you can limit by tag | Accounts can also have a library of their own, picked from the shared one |
-| Finding new books | Through a separate app such as Shelfmark | The same, or built in with [book sources (Beta)](docs/book-sources.md), off by default |
-| Google Books covers | Requested at up to 800×900 | Requested at up to 1600×2400, for sharp e-reader screens |
-| Calibre in the image | 9.1 | 9.21 |
-| Docker healthcheck | Checks that the web page answers | Also fails when the library database, the ingest service or the metadata-change service is down |
-
-Much is the same in both: automatic import and conversion, the EPUB fixer, sending to an e-reader, OPDS catalogs for reading apps, single sign-on, and Kobo sync, including syncing only the shelves you choose. [Switching from CWA](#switch-from-upstream-cwa) keeps your library, users and settings.
-
-[`CHANGES-vs-upstream.md`](CHANGES-vs-upstream.md) lists the changes in this build with their authors. Backports are conservative: anything that touches auth, schema or dependencies gets a manual review before merging.
-
----
-
-## Translations
-
-Completion refreshes automatically on every push to `main`, via [`scripts/generate_translation_status.py`](scripts/generate_translation_status.py). To help translate, edit the `.po` file for your language under [`cps/translations/`](cps/translations/) and open a PR.
-
-<details>
-<summary>Completion by language</summary>
-
-<!-- TRANSLATION_STATUS_START -->
-| Language | Completion | Strings | Fuzzy |
-|---|---|---:|---:|
-| English (source) | 100% | source | n/a |
-| Dutch (`nl`) | `████████████████████` 100% | 5207/5207 | 0 |
-| French (`fr`) | `████████████████████` 100% | 5207/5207 | 0 |
-| Portuguese (`pt`) | `███████████████████░` 96% | 5005/5207 | 0 |
-| Hungarian (`hu`) | `█████████████████░░░` 84% | 4390/5207 | 0 |
-| Chinese (Simplified, China) (`zh_Hans_CN`) | `█████████████████░░░` 84% | 4372/5207 | 0 |
-| German (`de`) | `█████████████████░░░` 84% | 4374/5207 | 0 |
-| Slovak (`sk`) | `█████████████████░░░` 84% | 4373/5207 | 0 |
-| Russian (`ru`) | `███████████████░░░░░` 77% | 4029/5207 | 0 |
-| ca (`ca`) | `███████████████░░░░░` 77% | 4029/5207 | 0 |
-| Swedish (`sv`) | `████████████░░░░░░░░` 62% | 3240/5207 | 0 |
-| Italian (`it`) | `████████████░░░░░░░░` 59% | 3060/5207 | 0 |
-| Spanish (`es`) | `████████████░░░░░░░░` 58% | 3045/5207 | 0 |
-| Chinese (Traditional, Taiwan) (`zh_Hant_TW`) | `██████████░░░░░░░░░░` 50% | 2629/5207 | 170 |
-| Polish (`pl`) | `██████████░░░░░░░░░░` 49% | 2550/5207 | 0 |
-| Arabic (`ar`) | `██████░░░░░░░░░░░░░░` 28% | 1450/5207 | 0 |
-| Portuguese (Brazil) (`pt_BR`) | `█████░░░░░░░░░░░░░░░` 27% | 1412/5207 | 293 |
-| Japanese (`ja`) | `█████░░░░░░░░░░░░░░░` 25% | 1317/5207 | 231 |
-| Slovenian (`sl`) | `█████░░░░░░░░░░░░░░░` 23% | 1214/5207 | 298 |
-| Korean (`ko`) | `████░░░░░░░░░░░░░░░░` 18% | 964/5207 | 252 |
-| Galician (`gl`) | `███░░░░░░░░░░░░░░░░░` 14% | 701/5207 | 338 |
-| Indonesian (`id`) | `███░░░░░░░░░░░░░░░░░` 14% | 702/5207 | 339 |
-| Greek (`el`) | `██░░░░░░░░░░░░░░░░░░` 10% | 534/5207 | 376 |
-| Czech (`cs`) | `██░░░░░░░░░░░░░░░░░░` 10% | 506/5207 | 385 |
-| Ukrainian (`uk`) | `██░░░░░░░░░░░░░░░░░░` 9% | 476/5207 | 354 |
-| Norwegian (`no`) | `██░░░░░░░░░░░░░░░░░░` 9% | 462/5207 | 412 |
-| Vietnamese (`vi`) | `██░░░░░░░░░░░░░░░░░░` 9% | 454/5207 | 334 |
-| Finnish (`fi`) | `█░░░░░░░░░░░░░░░░░░░` 7% | 386/5207 | 367 |
-| Turkish (`tr`) | `█░░░░░░░░░░░░░░░░░░░` 6% | 321/5207 | 364 |
-| Khmer (`km`) | `█░░░░░░░░░░░░░░░░░░░` 5% | 239/5207 | 325 |
-<!-- TRANSLATION_STATUS_END -->
-
-</details>
-
----
-
-## Contributing
-
-- Bug reports: [open a bug issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.yml). Reproduction steps, the version tag and a `docker logs` snippet help a lot.
-- Feature requests: [open a feature issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=feature_request.yml). The bar is low, and you don't need to judge whether it's in scope. Bugs come first for code work; feature requests shape what gets picked up when the bug queue is quiet.
-- Pull requests are welcome. The merge bar is "doesn't break anything that currently works", and changes touching auth, schema or dependencies get a closer review. Backports keep the original author's handle in the commit message.
-- Have a PR open on CWA that you'd like shipped here too? Open an issue or send the PR over.
-
-Governance: [`GOVERNANCE.md`](GOVERNANCE.md). Contribution details: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-
----
-
-## Supporting the project
-
-<!-- funding-stats:start (regenerate with scripts/funding-stats.sh; do not hand-edit) -->
-Since May 2026: **264 releases, 2065 merged pull requests, 867 issues closed, and 210 contributors credited by name.**
-<!-- funding-stats:end -->
-
-Nothing here is paywalled, and nothing ever will be: no sponsor-only features, no private Discord, no early access, no "pro" tier. Every line is GPL-3.0-or-later and free whether you contribute or not. Sponsorship keeps the work going.
-
-If the project has been useful to you, a few dollars is a fair trade, and it's appreciated. If it hasn't, that's fine; it stays free either way.
-
-- [GitHub Sponsors](https://github.com/sponsors/new-usemame): one-time or monthly. GitHub takes 0%, so all of it arrives.
-- [Ko-fi](https://ko-fi.com/calibrewebnextgen): the same, if you already have an account there.
-
-The most useful thing you can do costs nothing: [file a bug](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.yml) when something breaks.
-
----
-
-## How AI is used
-
-The codebase itself is Calibre-Web and Calibre-Web-Automated, written over many years by their human maintainers and contributors, who are listed in [Credits](#credits). What this fork adds on top (its own fixes, their regression tests, the changelog and most issue replies) is largely produced by an AI assistant working from a written brief, behind human review gates. A merge needs CI plus a regression test verified to fail without the fix, and a person decides anything that adds a dependency, changes a licence or introduces an external URL.
-
-**The application you run contains no AI:** no model dependency, no inference call, no telemetry, and your library is not sent anywhere.
-
-[Read the full disclosure](docs/AI-USAGE.md).
 
 ---
 
@@ -931,7 +551,9 @@ Built on:
 - [Calibre-Web](https://github.com/janeczku/calibre-web) by [@janeczku](https://github.com/janeczku) and contributors, the web app underneath CWA.
 - [Calibre](https://github.com/kovidgoyal/calibre) by [@kovidgoyal](https://github.com/kovidgoyal), the library underneath all of it.
 
-Every backported patch credits its original author by GitHub handle, in the commit message and in [`CHANGES-vs-upstream.md`](CHANGES-vs-upstream.md). To support the upstream project, [@crocodilestick has a Ko-fi](https://ko-fi.com/crocodilestick) too.
+- [Calibre-Web-NextGen](https://github.com/new-usemame/Calibre-Web-NextGen) by [@new-usemame](https://github.com/new-usemame) and contributors, the project this fork comes from.
+
+Authors of the code are listed in [`CONTRIBUTORS`](CONTRIBUTORS).
 
 ---
 
