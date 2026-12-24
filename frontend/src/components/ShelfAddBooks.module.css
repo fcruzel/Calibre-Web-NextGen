@@ -16,6 +16,7 @@
 .cover { width: 32px; height: 48px; flex: none; object-fit: cover; border-radius: 2px; background: var(--surface-2); }
 .meta { display: grid; min-width: 0; flex: 1; }
 .title, .authors { overflow-wrap: anywhere; }
+.title { font-family: var(--font-display); }
 .authors { color: var(--text-muted); font-size: var(--fs-sm); }
 .onShelf { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: var(--fs-sm); white-space: nowrap; }
 .more { width: 100%; margin-top: var(--sp-3); }
