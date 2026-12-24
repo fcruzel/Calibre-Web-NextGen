@@ -1,16 +1,21 @@
-/* Two-column layout: cover left, info right */
+/* Two columns, cover left and info right, centred on the page as one block:
+   280px cover and a reading-width info column on a desktop, 210px on a tablet.
+   Phones keep the small cover beside the title (Mobile adjustments, below). */
 .layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: var(--sp-8);
+  grid-template-columns: 280px minmax(0, 50rem);
+  justify-content: center;
+  gap: 3rem;
   align-items: start;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1199px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: var(--sp-6);
   }
 }
+
 
 /* Cover column */
 .coverCol {
@@ -100,11 +105,19 @@
   margin-top: auto;
 }
 
-/* Info column */
+/* Info column: one gap between every block */
 .infoCol {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* An empty status line or closed panel stays in the page (a live region must
+   stay in the accessibility tree) but out of the flow, so it adds no gap, in
+   the column here or in the phone grid. Once it has content it is back. */
+.infoCol > :empty {
+  position: absolute;
 }
 
 /* The header text column is ~217px on a 390px phone, and these three lines carry
@@ -120,23 +133,28 @@
   overflow-wrap: anywhere;
 }
 
+/* Big title: 36px on a desktop, 30px on a tablet, 26px on a phone. */
 .title {
   font-family: var(--font-display);
-  font-size: var(--fs-2xl);
+  font-size: 2.25rem;
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
   color: var(--text);
   line-height: var(--lh-tight);
   margin: 0;
 }
+@media (max-width: 1199px) { .title { font-size: 1.875rem; } }
 
+/* "Author", then "Book 1 of <series>": the names are amber links. */
 .authors {
   color: var(--text-muted);
-  font-size: var(--fs-md);
-  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-base);
+  margin: var(--sp-3) 0 0;
 }
 
 .series {
-  color: var(--text-faint);
-  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
   margin: var(--sp-1) 0 0;
 }
 
@@ -190,98 +208,19 @@
 
 /* Inline entity links (author, series, language, publisher) */
 .metaLink {
-  color: inherit;
+  color: var(--accent-text);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
 .metaLink:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  border-bottom-color: currentColor;
 }
 
 /* Tag pills are clickable */
 .tagLink {
   display: inline-flex;
-}
-
-/* Inline tag editor (fork #572): a chip = the tag link + a remove ×; plus an
-   add-tag control. Styled to sit alongside the read-only Pill look. */
-.tagChip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
-  border-radius: var(--r-full);
-  background: var(--surface-2, var(--surface));
-  border: 1px solid var(--border);
-  font-size: var(--fs-sm, 0.85rem);
-}
-.tagChipLink {
-  /* SC 2.5.8: the smallest hit targets in a chip row must clear 24px — the
-     chips are packed too close to use the spacing exception instead. */
-  display: inline-flex;
-  align-items: center;
-  min-width: 24px;
-  min-height: 24px;
-  color: var(--text);
-  text-decoration: none;
-}
-.tagChipLink:hover {
-  color: var(--accent);
-}
-.tagRemove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--r-full);
-  border: none;
-  background: transparent;
-  color: var(--text-muted, var(--text));
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.tagRemove:hover:not(:disabled) {
-  background: var(--danger);
-  color: #fff;
-}
-.tagRemove:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.tagAddBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-full);
-  border: 1px dashed var(--border-strong);
-  background: transparent;
-  color: var(--text-muted, var(--text));
-  font-size: var(--fs-sm, 0.85rem);
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-}
-.tagAddBtn:hover:not(:disabled) {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.tagAddRow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-}
-.tagAddInput {
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-full);
-  border: 1px solid var(--accent);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm, 0.85rem);
-  min-width: 8rem;
 }
 
 /* Actions row — leads the page under the back link, above the cover/title
@@ -291,7 +230,6 @@
   align-items: center;
   gap: var(--sp-3);
   flex-wrap: nowrap;
-  margin-bottom: var(--sp-5);
 }
 
 /* The three buttons wrap beneath themselves at narrow widths… */
@@ -529,15 +467,6 @@
   cursor: not-allowed;
 }
 
-.uuid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.uuidValue { overflow-wrap: anywhere; }
-
 .highlightCount {
   display: inline-flex;
   align-items: center;
@@ -560,12 +489,52 @@
   margin: 0;
 }
 
-/* Tags row */
+/* Identifiers: the last row of the info column, quiet links under a hairline. */
+.identifiers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.identifiersIcon { flex: none; }
+.identifierLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.identifierLink:hover { color: var(--text); text-decoration: underline; }
+.identifierLink:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.identifierText { min-width: 0; overflow-wrap: anywhere; }
+
+/* Tags row: amber pills, read-only (tags are edited in Edit metadata) */
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
+.tags .tagLink > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.tags .tagLink:hover > span { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 
 .tagsDisclosure {
   min-height: 32px;
@@ -585,24 +554,39 @@
      tokens. Keep the label content-sized only up to 40% of the row, then let
      both tracks wrap instead of widening the document. */
   grid-template-columns: fit-content(40%) minmax(0, 1fr);
-  gap: var(--sp-1) var(--sp-4);
+  /* A card of "label | value" rows, a hairline between rows. */
+  gap: 0;
+  max-width: 680px;
   margin: 0;
   min-width: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.metaLabel,
+.metaValue {
+  padding: var(--sp-2) var(--sp-4);
+  line-height: 20px;
+}
+
+.meta > dt:not(:first-of-type),
+.meta > dt:not(:first-of-type) + dd {
+  border-top: 1px solid var(--border);
 }
 
 .metaLabel {
-  font-size: var(--fs-xs);
-  color: var(--text-faint);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: var(--fw-medium);
-  padding-top: 2px; /* align with value baseline */
+  letter-spacing: 0.07em;
+  font-weight: var(--fw-semi);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .metaValue {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   color: var(--text);
   margin: 0;
   min-width: 0;
@@ -677,11 +661,12 @@
 /* Mobile adjustments */
 @media (max-width: 700px) {
   .layout { grid-template-columns: minmax(105px, 34vw) minmax(0, 1fr); gap: var(--sp-4); }
+  /* The info column's blocks join the layout grid, so its gap applies. */
   .infoCol { display: contents; }
   .infoCol > :first-child { grid-column: 2; }
   .infoCol > :not(:first-child) { grid-column: 1 / -1; }
   .title {
-    font-size: var(--fs-xl);
+    font-size: 1.625rem;
   }
 
   /* #1828 chip compression: the action row keeps 34px chips with tighter gaps

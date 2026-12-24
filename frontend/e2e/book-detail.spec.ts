@@ -202,7 +202,7 @@ test('book detail with a "More by" strip has no horizontal overflow on mobile', 
   await assertNoHorizontalOverflow(page);
 });
 
-test('long custom identifier types and values stay within the metadata grid', async ({ page }) => {
+test('long custom identifier types and values stay within the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/app');
   const bookId = await firstBookId(page);
@@ -222,7 +222,7 @@ test('long custom identifier types and values stay within the metadata grid', as
   });
 
   await page.goto(`/app/book/${bookId}`, { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('main dl')).toContainText(longType, { timeout: 10_000 });
+  await expect(page.getByTestId('book-identifiers')).toContainText(longType, { timeout: 10_000 });
   await assertNoHorizontalOverflow(page);
 });
 
