@@ -7397,6 +7397,15 @@ msgstr ""
 msgid "Default (System Sans-Serif)"
 msgstr "Predeterminada (Sans-Serif del sistema)"
 
+msgid "Default (Commissioner)"
+msgstr "Predeterminada (Commissioner)"
+
+msgid "Default (Fraunces)"
+msgstr "Predeterminada (Fraunces)"
+
+msgid "Book {index} of {series}"
+msgstr "Libro {index} de {series}"
+
 #: cps/spa_strings.py
 msgid "Default book language"
 msgstr "Idioma predeterminado del libro"

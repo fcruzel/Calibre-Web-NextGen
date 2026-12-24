@@ -110,15 +110,12 @@ def test_binary_source_lines_interpolate_their_release_args(dockerfile_text: str
     defaults must be non-empty — together these guarantee the rendered ref
     carries a real version segment and never the empty-var form that 404s.
 
-    Since #552 kepubify comes from a GHCR mirror stage tagged
-    `kepubify-${KEPUBIFY_RELEASE}` (not a GitHub-release download), so the guard
-    checks the mirror FROM. calibre is still fetched from its own CDN by URL."""
-    # kepubify: FROM ghcr.io/.../...:kepubify-${KEPUBIFY_RELEASE} AS kepubify_mirror
+    kepubify is cloned at its release tag and built from source; calibre is
+    fetched from its own CDN by URL."""
     assert re.search(
-        r"^FROM\s+ghcr\.io/[^\s:]+:kepubify-\$\{KEPUBIFY_RELEASE\}",
+        r'git clone [^\n]*--branch "\$\{KEPUBIFY_RELEASE\}" https://github\.com/pgaskin/kepubify',
         dockerfile_text,
-        re.MULTILINE,
-    ), "kepubify mirror FROM must interpolate KEPUBIFY_RELEASE"
+    ), "kepubify clone must check out KEPUBIFY_RELEASE"
     # calibre: https://download.calibre-ebook.com/linux-installer.sh...
     assert re.search(
         r"https://download\.calibre-ebook\.com/linux-installer\.sh | sh /dev/stdin version=\$\{CALIBRE_RELEASE\}",
@@ -129,17 +126,14 @@ def test_binary_source_lines_interpolate_their_release_args(dockerfile_text: str
         assert match and match.group(1), f"Global default for {arg} must be non-empty"
 
 
-def test_python_mirror_from_uses_global_pins(dockerfile_text: str) -> None:
-    """Python is sourced from our GHCR mirror image whose tag embeds both
-    PYTHON_VERSION and PYTHON_BUILD_STANDALONE_RELEASE (introduced in #549). A
-    FROM line can only interpolate a *global* ARG, so this doubles as a guard
-    that those two pins stay global."""
+def test_python_download_uses_global_pins(dockerfile_text: str) -> None:
+    """Python is the python-build-standalone release whose URL embeds both
+    PYTHON_VERSION and PYTHON_BUILD_STANDALONE_RELEASE."""
     assert re.search(
-        r"^FROM\s+ghcr\.io/[^\s:]+:cpython-\$\{PYTHON_VERSION\}-"
-        r"\$\{PYTHON_BUILD_STANDALONE_RELEASE\}",
+        r"python-build-standalone/releases/download/\$\{PYTHON_BUILD_STANDALONE_RELEASE\}/"
+        r"cpython-\$\{PYTHON_VERSION\}\+\$\{PYTHON_BUILD_STANDALONE_RELEASE\}",
         dockerfile_text,
-        re.MULTILINE,
-    ), "Python mirror FROM must interpolate PYTHON_VERSION and PYTHON_BUILD_STANDALONE_RELEASE"
+    ), "Python download URL must interpolate PYTHON_VERSION and PYTHON_BUILD_STANDALONE_RELEASE"
     for arg in ("PYTHON_VERSION", "PYTHON_BUILD_STANDALONE_RELEASE"):
         match = re.search(rf"^ARG {re.escape(arg)}=(\S+)", dockerfile_text, re.MULTILINE)
         assert match and match.group(1), f"Global default for {arg} must be non-empty"

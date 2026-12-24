@@ -1,53 +1,18 @@
 # syntax=docker/dockerfile:1
 
-# ── Global build version pins (single source of truth) ──────────────────────
-# Declared before any FROM so they are TRUE global ARGs: usable in FROM lines
-# AND inheritable by every later stage via a bare re-declare. PYTHON_* pin the
-# interpreter and address our GHCR tarball mirror; CALIBRE_RELEASE and
-# KEPUBIFY_RELEASE pin the binaries the dependencies stage downloads. A
-# stage-local ARG (declared after a FROM) only reaches that one stage, so a
-# bare re-declare elsewhere would inherit an empty string and build a malformed
-# download URL. To bump any pin, change ONLY the line here.
-# See notes/PYTHON-BUILD-MIRROR.md.
+# ── Build version pins ────────────────────────────────────────────────────────
+# Declared before any FROM so later stages can inherit them with a bare ARG.
+# To bump a pin, change only the line here.
 ARG PYTHON_VERSION=3.13.14
 ARG PYTHON_BUILD_STANDALONE_RELEASE=20260623
 ARG CALIBRE_RELEASE=9.21.0
 ARG KEPUBIFY_RELEASE=v4.0.4
-# kepubify is built from source: its last release was built with Go 1.17 and
-# libraries that have known vulnerabilities since (#3090). KEPUBIFY_COMMIT is
-# the commit KEPUBIFY_RELEASE points at. KEPUBIFY_BUILD is part of the mirror's
-# tag and carries a hash of everything kepubify is built from; after a change,
-# test_dockerfile_contributor_build.py says what to set it to.
+# kepubify is built from source (its last release used an old Go with known
+# vulnerabilities). KEPUBIFY_COMMIT is the commit KEPUBIFY_RELEASE points at.
 ARG KEPUBIFY_COMMIT=8e959eda11d783041fc03c1a8109275a27f2f2dc
-ARG KEPUBIFY_BUILD=go1.27.5-128a5b77
 
-# Where the Python tarball and the kepubify binary come from. Two sources, same
-# artifacts:
-#
-#   upstream (default) — download Python from the public GitHub release CDN and
-#     build kepubify from its public source. Works for anyone with a checkout and no credentials, which is what a contributor
-#     running `docker build .` has.
-#   ghcr — COPY them from ghcr.io/new-usemame/pbs-cache, our own mirror of those
-#     exact artifacts. That CDN intermittently 404s the Actions egress and broke
-#     every image build, so CI passes PBS_SOURCE=ghcr and pulls from the same
-#     registry the base images come from. The mirror is built/refreshed by
-#     scripts/ensure-python-mirror.sh before the image build.
-#
-# The mirror is a CI reliability measure, so it must not be a hard build
-# requirement: the package is private, and making it one locked every community
-# contributor out of building the image at all (#943). BuildKit only resolves
-# stages that the selected target actually reaches, so an upstream build never
-# touches the private mirror. This needs BuildKit — the default since Docker
-# 23, and required by the `# syntax=` directive above anyway. The legacy builder
-# (DOCKER_BUILDKIT=0) evaluates every preceding stage and does not supply
-# TARGETARCH, so it cannot build this image regardless of PBS_SOURCE.
-# See notes/PYTHON-BUILD-MIRROR.md.
-ARG PBS_SOURCE=upstream
-
-FROM ghcr.io/new-usemame/pbs-cache:cpython-${PYTHON_VERSION}-${PYTHON_BUILD_STANDALONE_RELEASE} AS pbs_ghcr
-FROM ghcr.io/new-usemame/pbs-cache:kepubify-${KEPUBIFY_RELEASE}-${KEPUBIFY_BUILD} AS kepubify_ghcr
-
-FROM ghcr.io/linuxserver/baseimage-ubuntu:noble AS pbs_upstream
+# Python: the python-build-standalone release for the target architecture.
+FROM ghcr.io/linuxserver/baseimage-ubuntu:noble AS python_dist
 ARG PYTHON_VERSION
 ARG PYTHON_BUILD_STANDALONE_RELEASE
 ARG TARGETARCH
@@ -62,9 +27,9 @@ RUN \
   curl -fL --connect-timeout 30 --retry 8 --retry-delay 5 --retry-all-errors -o /python.tar.gz \
     "https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_BUILD_STANDALONE_RELEASE}/cpython-${PYTHON_VERSION}+${PYTHON_BUILD_STANDALONE_RELEASE}-${pbs_arch}-unknown-linux-gnu-install_only.tar.gz"
 
-# Runs on the build machine and cross-compiles, so the other architecture needs
-# no emulation. -mod=readonly keeps it to the versions in docker/kepubify.
-FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS kepubify_upstream
+# kepubify, cross-compiled on the build machine. -mod=readonly keeps it to the
+# versions in docker/kepubify.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS kepubify_build
 ARG KEPUBIFY_RELEASE
 ARG KEPUBIFY_COMMIT
 ARG TARGETARCH
@@ -80,31 +45,8 @@ RUN \
     -ldflags="-s -w -X main.version=${KEPUBIFY_RELEASE}" -o /kepubify ./cmd/kepubify && \
   chmod 755 /kepubify
 
-# What scripts/ensure-python-mirror.sh publishes as the GHCR mirror.
-FROM scratch AS kepubify_image
-COPY --from=kepubify_upstream /kepubify /kepubify
-
-# Selector stages. Everything downstream COPYs from pbs_mirror / kepubify_mirror
-# and does not care which source won.
-FROM pbs_${PBS_SOURCE} AS pbs_mirror
-FROM kepubify_${PBS_SOURCE} AS kepubify_mirror
-
-# Simple Example Build Command:
-# docker build \
-# --tag crocodilestick/calibre-web-automated:dev \
-# --build-arg="BUILD_DATE=27-09-2024 12:06" \
-# --build-arg="VERSION=2.1.0-test-5" .
-
-# Good guide on how to set up a buildx builder here:
-# https://a-berahman.medium.com/simplifying-docker-multiplatform-builds-with-buildx-3d7efd670f58
-
-# Multi-Platform Example Build & Push Command:
-# docker buildx build \
-# --push \
-# --platform linux/amd64,linux/arm64, \
-# --build-arg="BUILD_DATE=02-08-2024 20:52" \
-# --build-arg="VERSION=2.1.0" \
-# --tag crocodilestick/calibre-web-automated:latest .
+FROM scratch AS kepubify_bin
+COPY --from=kepubify_build /kepubify /kepubify
 
 # ==========================================================================
 # STAGE 0: Frontend - Build the React SPA bundle (Vite).
@@ -112,8 +54,7 @@ FROM kepubify_${PBS_SOURCE} AS kepubify_mirror
 # bundle (cps/static/app) is copied into the final stage below. The source
 # tree's cps/static/app is .dockerignore'd, so this stage is the ONLY source
 # of the shipped bundle — CI/production builds the SPA reproducibly instead of
-# silently baking in a developer's local artifact. See
-# notes/FRONTEND-REBUILD-DESIGN.md (§5 build topology).
+# silently baking in a developer's local artifact.
 # ==========================================================================
 FROM node:22-slim AS frontend-build
 
@@ -200,15 +141,12 @@ RUN \
   cd / && \
   rm -rf /tmp/lsof*
 
-# STEP 1.5 - Install Python 3.13 from python-build-standalone.
-# The tarball comes from the pbs_mirror stage, which is either our GHCR mirror
-# (CI, PBS_SOURCE=ghcr) or the public release CDN (default). See the PBS_SOURCE
-# block at the top of this file. To bump Python: change PYTHON_VERSION /
-# PYTHON_BUILD_STANDALONE_RELEASE above — nothing else, both sources follow the
-# pins. Full explanation: notes/PYTHON-BUILD-MIRROR.md.
-COPY --from=pbs_mirror /python.tar.gz /tmp/python.tar.gz
+# STEP 1.5 - Install Python 3.13 from python-build-standalone (the python_dist
+# stage above). To bump Python, change PYTHON_VERSION and
+# PYTHON_BUILD_STANDALONE_RELEASE at the top of this file.
+COPY --from=python_dist /python.tar.gz /tmp/python.tar.gz
 RUN \
-  echo "**** install Python ${PYTHON_VERSION} from mirrored python-build-standalone ****" && \
+  echo "**** install Python ${PYTHON_VERSION} from python-build-standalone ****" && \
   mkdir -p /opt && \
   tar -xzf /tmp/python.tar.gz -C /opt && \
   rm /tmp/python.tar.gz && \
@@ -240,10 +178,8 @@ RUN \
   /lsiopy/bin/pip install -U --no-cache-dir --find-links https://wheel-index.linuxserver.io/ubuntu/ \
     --only-deps /app/calibre-web-automated
 
-# STEP 4 - Install kepubify from the kepubify_mirror stage (GHCR mirror in CI,
-# built from source by default). Either way /kepubify arrives mode 0755 for the
-# build platform.
-COPY --from=kepubify_mirror /kepubify /usr/bin/kepubify
+# STEP 4 - Install kepubify, built from source in the kepubify_build stage.
+COPY --from=kepubify_bin /kepubify /usr/bin/kepubify
 
 # STEP 5 - Install Calibre
 RUN \

@@ -803,19 +803,16 @@ export function BookDetail() {
               </p>
             )}
             {book.series && (() => {
-              // "Book 1 of <series>", the series a link. Reuses the classic UI's
-              // translated msgid, whose %(placeholders)s the SPA's {name}
-              // interpolation does not fill: the index is put in here and the
-              // template split where the series goes. A locale without that
-              // split falls back to "<series> · Book 1".
+              // "Book 1 of <series>", the series a link: the template is rendered
+              // with the {series} placeholder left in and split there, so each
+              // locale keeps its own word order.
               const seriesLink = (
                 <Link href={`/series/${book.series.id}`} className={styles.metaLink}>
                   {book.series.name}
                 </Link>
               );
-              const parts = t('Book %(index)s of %(range)s')
-                .replace('%(index)s', String(book.series_index))
-                .split('%(range)s');
+              const parts = t('Book {index} of {series}', { index: String(book.series_index), series: '{series}' })
+                .split('{series}');
               return (
                 <p className={styles.series} dir="auto">
                   {parts.length === 2

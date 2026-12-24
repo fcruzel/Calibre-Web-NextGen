@@ -1,4 +1,3 @@
-README_images
 docker-compose.yml
 .git
 .github
@@ -14,34 +13,16 @@ Dockerfile
 build.sh
 .history
 docker-compose.yml.dev
-changelogs
-cwa-wiki
-wiki_images
 .devcontainer
 .editorconfig
-AI_README.md
 babel.cfg
-changelog.d
-CHANGELOG.md
-CHANGES-vs-upstream.md
-CONTRIBUTING.md
 CONTRIBUTORS
 docs
-drafts
+CHANGELOG.md
+DEVELOPMENT.md
 examples
-feedback-server
-findings
-GOVERNANCE.md
-greptile.json
-homepage
-kubernetes
 messages.pot
-notes
 run_tests.sh
-SECURITY.md
-state
-wiki-src
-wikisite
 
 # Test infrastructure (not needed in production image). Dev dependencies now
 # live in pyproject.toml's [project.optional-dependencies].dev extra, which the

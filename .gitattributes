@@ -14,5 +14,3 @@ Dockerfile text eol=lf
 # class because entries are an unordered set of appends with no competing line.
 # See state/rollback/FINDING-20260824-changelog-serializes-the-merge-queue.md
 # in the project tree. Undo = delete these two lines.
-CHANGELOG.md merge=union
-findings/INDEX.md merge=union

@@ -7508,6 +7508,15 @@ msgstr "Geweigerd. {name} is niet gekoppeld."
 msgid "Default (System Sans-Serif)"
 msgstr "Standaard (systeem sans-serif)"
 
+msgid "Default (Commissioner)"
+msgstr "Standaard (Commissioner)"
+
+msgid "Default (Fraunces)"
+msgstr "Standaard (Fraunces)"
+
+msgid "Book {index} of {series}"
+msgstr "Boek {index} van {series}"
+
 #: cps/spa_strings.py
 msgid "Default book language"
 msgstr "Standaard boekentaal"

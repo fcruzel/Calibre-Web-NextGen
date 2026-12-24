@@ -367,11 +367,10 @@ def test_font_allowlists_match_frontend_ssot_keys():
 
 
 @pytest.mark.unit
-def test_theme_default_fonts_are_system_sans_641():
-    """#641: users who never touch the font picker get the readable System sans
-    for BOTH display and body. The empty-preference path clears the CSS override
-    and falls back to these tokens.css defaults, so pin them to a system stack —
-    a revert to the old serif/Optima defaults must fail here."""
+def test_theme_default_fonts_are_fraunces_and_commissioner():
+    """Users who never touch the font picker get the bundled Fraunces for headings
+    and Commissioner for body text. The empty-preference path clears the CSS
+    override and falls back to these tokens.css defaults."""
     import re
     from pathlib import Path
 
@@ -383,11 +382,10 @@ def test_theme_default_fonts_are_system_sans_641():
         assert m, f"--{var} not found in tokens.css"
         return m.group(1).strip().lower()
 
-    for var in ("font-display", "font-body"):
-        val = _default(var)
-        assert val.startswith("system-ui"), f"--{var} default is not System sans: {val}"
-        assert "serif" not in val.replace("sans-serif", ""), \
-            f"--{var} default still carries a serif face: {val}"
+    display, body = _default("font-display"), _default("font-body")
+    assert display.startswith("'fraunces variable'"), f"--font-display default: {display}"
+    assert body.startswith("'commissioner variable'"), f"--font-body default: {body}"
+    assert body.rstrip().endswith("sans-serif"), f"--font-body must fall back to a sans: {body}"
 
 
 # ── #866: enabling "Sync only selected shelves to Kobo" must archive ─────────

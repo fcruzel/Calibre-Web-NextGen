@@ -46,7 +46,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PROD_COMPOSE = REPO_ROOT / "docker-compose.yml"
 DEV_COMPOSE = REPO_ROOT / "docker-compose.yml.dev"
 
-OUR_IMAGE = "ghcr.io/new-usemame/calibre-web-nextgen"
+OUR_IMAGE = "ghcr.io/fcruzel/calibre-web-nextgen"
 
 
 def _service(path: Path) -> dict:
@@ -76,13 +76,9 @@ def test_image_is_this_fork(path: Path) -> None:
 
 
 def test_dev_template_tracks_main() -> None:
-    """The dev template follows main, not the last public release.
-
-    ``:dev`` is rebuilt and pushed on every merge to main (release policy); ``:latest``
-    only moves when a version is published, which can be a day or more behind the code a
-    contributor is working against.
-    """
-    assert _service(DEV_COMPOSE)["image"].rsplit(":", 1)[1] == "dev"
+    """The dev template follows main: ``:latest`` is rebuilt on every push to main
+    (.github/workflows/docker-image.yml)."""
+    assert _service(DEV_COMPOSE)["image"].rsplit(":", 1)[1] == "latest"
 
 
 def test_prod_template_is_not_pinned_to_a_stale_tag() -> None:

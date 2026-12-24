@@ -381,6 +381,6 @@ def test_the_build_arg_that_selects_the_binary_survives():
     assert re.search(r"^ARG KEPUBIFY_RELEASE=v?\d", dockerfile, re.MULTILINE), (
         "ARG KEPUBIFY_RELEASE is the SSOT for which kepubify the image downloads"
     )
-    assert "kepubify-${KEPUBIFY_RELEASE}" in dockerfile, (
-        "the mirror tag still has to resolve from the build ARG"
+    assert '--branch "${KEPUBIFY_RELEASE}"' in dockerfile, (
+        "the kepubify build still has to check out the build ARG"
     )
