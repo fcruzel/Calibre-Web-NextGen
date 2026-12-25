@@ -24,7 +24,6 @@ NAMED_BOOLEAN_PREFERENCE_PATHS = {
     # Cards stay draggable without the grip; it is for touch and keyboard (#2475).
     "shelf_drag_handles_hidden": ("preferences", "shelf_drag_handles_hidden"),
     # The one message that asks for support was closed (services/support_policy.py).
-    "support_ask_closed": ("preferences", "support_ask_closed"),
 }
 
 

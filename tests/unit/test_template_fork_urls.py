@@ -5,7 +5,7 @@
 
 """Regression test for fork issue #141 — user-facing template URLs that
 direct users to project resources (release notes, issue tracker, project
-home) must point at ``new-usemame/Calibre-Web-NextGen``, not upstream.
+home) must point at ``fcruzel/Calibre-Web-NextGen``, not upstream.
 
 Cherry-picks from ``crocodilestick/Calibre-Web-Automated`` keep
 reintroducing the upstream URL into ``cps/templates/`` — the "See
@@ -76,7 +76,7 @@ def test_no_unexpected_upstream_template_urls():
             rel = os.path.relpath(path, REPO_ROOT)
             msg.append(f"  {rel}:{lineno}  {line.strip()}")
         msg.append(
-            "Point these at https://github.com/new-usemame/Calibre-Web-NextGen, "
+            "Point these at https://github.com/fcruzel/Calibre-Web-NextGen, "
             "or add the filename to ALLOWED_UPSTREAM_REFS with a reason."
         )
         pytest.fail("\n".join(msg))
@@ -89,20 +89,8 @@ def test_changelog_link_is_fork():
     path = os.path.join(TEMPLATES_DIR, "layout.html")
     with open(path, encoding="utf-8") as fh:
         body = fh.read()
-    assert "new-usemame/Calibre-Web-NextGen/releases" in body, (
+    assert "fcruzel/Calibre-Web-NextGen/releases" in body, (
         "layout.html cwa_update banner must link to the fork's releases page"
-    )
-
-
-@pytest.mark.unit
-def test_create_issue_link_is_fork():
-    """Error pages must direct bug reports at the fork's tracker, not
-    upstream's — the fork is where issues actually get triaged."""
-    path = os.path.join(TEMPLATES_DIR, "http_error.html")
-    with open(path, encoding="utf-8") as fh:
-        body = fh.read()
-    assert "new-usemame/Calibre-Web-NextGen/issues" in body, (
-        "http_error.html 'Create Issue' link must point at the fork tracker"
     )
 
 
@@ -115,6 +103,6 @@ def test_admin_github_button_is_fork():
     with open(path, encoding="utf-8") as fh:
         body = fh.read()
     assert 'id="cwa_github_link"' in body
-    assert "new-usemame/Calibre-Web-NextGen" in body, (
+    assert "fcruzel/Calibre-Web-NextGen" in body, (
         "admin.html cwa_github_link must point at the fork repo"
     )

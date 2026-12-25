@@ -92,7 +92,7 @@ describe('list-origin classification', () => {
   test('rejects auth, account, admin, settings-shaped and unclassified routes', () => {
     for (const path of [
       '/login', '/magic-link', '/account', '/account/devices', '/upload', '/admin',
-      '/whats-new', '/about', '/tasks', '/magic', '/magic/6/edit', '/unknown',
+      '/about', '/tasks', '/magic', '/magic/6/edit', '/unknown',
     ]) {
       assert.equal(isListOrigin(path), false, path);
     }

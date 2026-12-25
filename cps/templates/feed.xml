@@ -44,7 +44,7 @@
   <title>{% if feed_title %}{{ instance }} - {{ feed_title }}{% else %}{{ instance }}{% endif %}</title>
   <author>
     <name>{{instance}}</name>
-    <uri>https://github.com/new-usemame/Calibre-Web-NextGen</uri>
+    <uri>https://github.com/fcruzel/Calibre-Web-NextGen</uri>
   </author>
 
   {% if entries and entries[0] %}

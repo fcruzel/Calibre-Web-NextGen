@@ -125,7 +125,6 @@ export interface Me {
   sidebar_links?: SidebarLink[];
   /** Instance support links, resolved by the server for this account. */
   support?: {
-    show_project_links: boolean;
     url: string | null;
     label: string | null;
     /** This administrator has run the app for a month and hasn't been asked for support yet. */

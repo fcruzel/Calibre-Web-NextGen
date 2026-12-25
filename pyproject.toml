@@ -9,7 +9,7 @@ authors = [
   {name = "CrocodileStick", email ="crocodilestick@users.noreply.github.com"},
   {name = "new-usemame", email ="new-usemame@users.noreply.github.com"},
 ]
-maintainers = [{name = "new-usemame"}]
+maintainers = [{name = "fcruzel"}]
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 classifiers = [
@@ -159,11 +159,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/new-usemame/Calibre-Web-NextGen"
-"Bug Tracker" = "https://github.com/new-usemame/Calibre-Web-NextGen/issues"
-"Release Management" = "https://github.com/new-usemame/Calibre-Web-NextGen/releases"
-Documentation = "https://github.com/new-usemame/Calibre-Web-NextGen/wiki"
-"Source Code" = "https://github.com/new-usemame/Calibre-Web-NextGen"
+Homepage = "https://github.com/fcruzel/Calibre-Web-NextGen"
+"Bug Tracker" = "https://github.com/fcruzel/Calibre-Web-NextGen/issues"
+"Release Management" = "https://github.com/fcruzel/Calibre-Web-NextGen/releases"
+Documentation = "https://github.com/fcruzel/Calibre-Web-NextGen#readme"
+"Source Code" = "https://github.com/fcruzel/Calibre-Web-NextGen"
 
 [project.readme]
 file = "README.md"

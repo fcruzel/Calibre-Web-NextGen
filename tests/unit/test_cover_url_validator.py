@@ -220,7 +220,7 @@ class TestSerialization:
 # good link showed "Server returned HTTP 403." with the apply button disabled.
 # ---------------------------------------------------------------------------
 
-_IDENT_UA_TAIL = "(+https://github.com/new-usemame/calibre-web-nextgen)"
+_IDENT_UA_TAIL = "(+https://github.com/fcruzel/calibre-web-nextgen)"
 
 
 def _mock_get(status, content_type, body=b"", content_length=None):

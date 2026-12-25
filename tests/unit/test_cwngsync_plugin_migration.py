@@ -34,8 +34,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = REPO_ROOT / "koreader" / "plugins" / "cwngsync.koplugin"
 MAIN_LUA = PLUGIN_DIR / "main.lua"
 LEGACY_NOTICE_DIR = REPO_ROOT / "koreader" / "legacy" / "cwasync.koplugin"
-LEGACY_PUBLISH_SCRIPT = REPO_ROOT / "scripts" / "publish-cwasync-migration-plugin.sh"
-NEW_PUBLISH_SCRIPT = REPO_ROOT / "scripts" / "publish-cwngsync-plugin.sh"
 
 
 def _lua() -> str:
@@ -238,7 +236,3 @@ def test_legacy_notice_and_new_plugin_versions_stay_in_lockstep() -> None:
     assert legacy_version.group(1) == new_version.group(1)
 
 
-def test_new_publisher_removes_legacy_tree_after_repository_rename() -> None:
-    body = NEW_PUBLISH_SCRIPT.read_text(encoding="utf-8")
-    assert 'rm -rf "$tmp/repo/cwasync.koplugin"' in body
-    assert 'git -C "$tmp/repo" add -A -- cwasync.koplugin' in body

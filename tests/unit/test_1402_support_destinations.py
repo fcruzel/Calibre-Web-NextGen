@@ -202,13 +202,11 @@ def test_auth_me_payload_exposes_policy_for_reader_and_keeps_project_links_for_a
         "show_project_links": False,
         "url": "https://club.example/help",
         "label": "Club support",
-        "ask": False,
     }
     assert auth._me_payload(admin)["support"] == {
         "show_project_links": True,
         "url": None,
         "label": None,
-        "ask": False,
     }
 
 
@@ -242,14 +240,15 @@ def test_classic_support_link_renders_project_or_host_destination(compact):
     ))
     assert template.render(support_destinations=no_replacement, compact=compact).strip() == ""
 
+    # The project's own support link is gone: a configured host link always shows.
     defaults = support_policy(SimpleNamespace(
         config_show_project_support=True,
-        config_support_url="https://club.example/hidden-while-defaults-are-on",
+        config_support_url="https://club.example/help",
         config_support_label="Host",
     ))
-    project_link = template.render(support_destinations=defaults, compact=compact)
-    assert "href=\"https://calibrewebnextgen.com/support?from=app\"" in project_link
-    assert "hidden-while-defaults-are-on" not in project_link
+    host_link = template.render(support_destinations=defaults, compact=compact)
+    assert 'href="https://club.example/help"' in host_link
+    assert "ko-fi.com" not in host_link
 
 
 def test_support_configuration_migration_is_idempotent_and_preserves_legacy_row():
@@ -277,22 +276,3 @@ def test_support_configuration_migration_is_idempotent_and_preserves_legacy_row(
     assert row == ("Club library", 1, "", "")
 
 
-def test_support_is_asked_for_once_a_month_after_the_first_visit():
-    from datetime import date, timedelta
-    from cps.services.support_policy import support_ask_due
-
-    class Admin:
-        store = {}
-
-        def get_view_property(self, page, prop):
-            return self.store.get((page, prop))
-
-        def set_view_property(self, page, prop, value):
-            self.store[page, prop] = value
-
-    admin, first = Admin(), date(2026, 12, 1)
-    assert not support_ask_due(admin, first)
-    assert not support_ask_due(admin, first + timedelta(days=29))
-    assert support_ask_due(admin, first + timedelta(days=30))
-    admin.store["preferences", "support_ask_closed"] = True
-    assert not support_ask_due(admin, first + timedelta(days=400))

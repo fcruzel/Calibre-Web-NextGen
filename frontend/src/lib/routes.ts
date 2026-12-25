@@ -64,7 +64,6 @@ export const SPA_ROUTES = {
   adminUserLibrary: '/admin/users/:id/library',
   adminUserLibraryRule: '/admin/users/:id/library/rule',
   findBooks: '/find-books',
-  whatsNew: '/whats-new',
   about: '/about',
   tasks: '/tasks',
   table: '/table',

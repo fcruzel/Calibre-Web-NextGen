@@ -305,13 +305,6 @@
       </div>
     </div>
 
-    {% if cwng_spa_enabled and (current_user.is_authenticated or g.allow_anonymous) %}
-    {# #60: on returning to the classic view from the new UI, offer a short,
-       anonymous "what made you switch back?" prompt. SPA present + a real
-       session; the partial self-activates only when
-       the ?cwng_feedback marker is on the URL. #}
-    {% include 'cwng_feedback_popup.html' %}
-    {% endif %}
 
     <div class="row-fluid text-center">
       <div id="message_library_refresh" style="display: none;" class="alert alert-info refresh-cwa">
@@ -360,7 +353,7 @@
         <div id="flash_info" class="alert alert-info alert-cwa">
           {{ message[1] }}
           <button type="button" class="btn btn-primary btn-xs update-now-banner-btn" data-toggle="modal" data-target="#updateNowDialog">{{ _('Update now') }}</button>
-          <a href="https://github.com/new-usemame/Calibre-Web-NextGen/releases">{{ _('See Changelog') }}</a>
+          <a href="https://github.com/fcruzel/Calibre-Web-NextGen/releases">{{ _('See Changelog') }}</a>
           <button type="button" class="close" data-dismiss="alert" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
@@ -392,7 +385,7 @@
       {%if message[0] == "translation_missing" %}
       <div class="row-fluid text-center">
         <div id="flash_info" class="alert alert-info alert-cwa">
-          {{ message[1] }} <a href="https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Contributing">{{ _('Contribute here!') }}</a>
+          {{ message[1] }}
           <button type="button" class="close" data-dismiss="alert" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
