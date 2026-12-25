@@ -82,7 +82,7 @@ def cover_fetch_headers() -> dict:
     "Server returned HTTP 403." Identify the software with a contact URL,
     the way the hosts' policies ask, and say we want an image."""
     return {
-        "User-Agent": f"{constants.USER_AGENT} (+https://github.com/new-usemame/calibre-web-nextgen)",
+        "User-Agent": f"{constants.USER_AGENT} (+https://github.com/fcruzel/calibre-web-nextgen)",
         "Accept": "image/*,*/*;q=0.8",
     }
 

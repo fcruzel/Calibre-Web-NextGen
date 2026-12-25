@@ -1,9 +1,7 @@
 import { useState, useRef, useEffect, useCallback, type MouseEvent, type ReactNode } from 'react';
-import { BookMarked, BookPlus, KeyRound, LogIn, LogOut, Menu, Search, ChevronDown, User, Bug, BookOpen, Shield, LifeBuoy, FileArchive } from 'lucide-react';
+import { BookMarked, BookPlus, KeyRound, LogIn, LogOut, Menu, Search, ChevronDown, User, BookOpen, Shield, LifeBuoy, FileArchive } from 'lucide-react';
 import { PAGE_ICONS } from '../lib/pageIcons';
 import { Link, useLocation, useSearch } from 'wouter';
-import { GithubMark, DiscordMark } from './BrandIcons';
-import { KofiMark, KOFI_URL } from './KofiMark';
 import { BrandName } from './BrandName';
 import { Avatar } from './Avatar';
 import { Spinner } from './Spinner';
@@ -11,10 +9,8 @@ import { useSearchSuggestions } from '../lib/useSearchSuggestions';
 import { useMe } from '../lib/queries';
 import { AUTH_ROUTES, SPA_ROUTES } from '../lib/routes';
 import { useT } from '../lib/i18n';
-import { collectContext, reportTarget } from '../lib/reportBuilder';
-import { useWhatsNewUnread } from '../lib/whatsNew';
 import styles from './TopBar.module.css';
-import { canDownloadSupportPack, canUploadBooks, showsProjectSupport, SUPPORT_PACK_URL } from '../lib/permissions';
+import { canDownloadSupportPack, canUploadBooks, SUPPORT_PACK_URL } from '../lib/permissions';
 import { usePackDownload, type PackStatus } from '../lib/usePackDownload';
 import { apiUrl } from '../lib/api';
 import { useAnnouncer } from '../lib/a11y/announcer';
@@ -26,16 +22,8 @@ interface TopBarProps {
   onMenu?: () => void;
 }
 
-/** Project support channels surfaced in the Help menu — the fork's own GitHub
- *  tracker + Discord (already shipped in the legacy admin page) + README. */
-const HELP_LINKS = {
-  // /issues/new/choose lands on the template picker (Bug report / Feature
-  // request) instead of a blank issue — the chooser lists the forms in
-  // .github/ISSUE_TEMPLATE/ (#799, adopts @chloeroform's #800).
-  issue: 'https://github.com/new-usemame/Calibre-Web-NextGen/issues/new/choose',
-  discord: 'https://discord.gg/B8NXZmcp32',
-  docs: 'https://github.com/new-usemame/Calibre-Web-NextGen#readme',
-};
+/** The README of this fork, linked as the Help menu's documentation. */
+const DOCS_URL = 'https://github.com/fcruzel/Calibre-Web-NextGen#readme';
 
 /** Shared open/close behaviour for the top-bar menus: opens on hover (desktop)
  *  AND on click/tap (so it works on touch devices with no hover), pins open once
@@ -93,17 +81,6 @@ function useMenu() {
     wrapperProps: { ref, onMouseEnter, onMouseLeave },
     onTriggerClick,
   };
-}
-
-/** A primary glyph with a small brand sub-badge pinned bottom-right — used for the
- *  "Report Issue on …" items (a bug + the GitHub/Discord mark it routes to). */
-function IconWithBadge({ base, badge }: { base: ReactNode; badge: ReactNode }) {
-  return (
-    <span className={styles.iconBadgeWrap}>
-      {base}
-      <span className={styles.iconBadge}>{badge}</span>
-    </span>
-  );
 }
 
 interface MenuItemProps {
@@ -202,10 +179,8 @@ function packStatusMessage(status: PackStatus, t: (key: string) => string): stri
 function HelpMenu() {
   const t = useT();
   const me = useMe().data;
-  const showProjectLinks = showsProjectSupport(me);
-  const hostSupport = !showProjectLinks && me?.support?.url;
+  const hostSupport = me?.support?.url;
   const { open, close, triggerRef, wrapperProps, onTriggerClick } = useMenu();
-  const unread = useWhatsNewUnread();
   const pack = usePackDownload(apiUrl(SUPPORT_PACK_URL));
   const packMessage = packStatusMessage(pack.status, t);
   const announce = useAnnouncer();
@@ -213,14 +188,6 @@ function HelpMenu() {
     if (packMessage) announce(packMessage);
   }, [announce, packMessage]);
   const packStatusStyle = pack.status === 'started' || pack.preparing ? styles.menuStatus : styles.menuStatusError;
-  // Prefill the issue with the version, the route SHAPE and a coarse browser,
-  // instead of handing over a blank form and asking the reporter to look all
-  // that up, which is what the .github/ISSUE_TEMPLATE/bug_report.yml form does.
-  // Composed on open (so the route is the one the user is actually on) and
-  // never sent: the user reviews and edits it in GitHub's own form.
-  const reportHref = open
-    ? reportTarget('bug', collectContext(), '').url
-    : HELP_LINKS.issue;
   return (
     <>
       <div className={styles.menu} {...wrapperProps}>
@@ -230,21 +197,14 @@ function HelpMenu() {
           className={styles.triggerSquare}
           aria-haspopup="true"
           aria-expanded={open}
-          aria-label={unread ? t('Help — new updates available') : t('Help')}
+          aria-label={t('Help')}
           onClick={onTriggerClick}
         >
           <span className={styles.qmark} aria-hidden="true">?</span>
-          {unread && <span className={styles.triggerDot} aria-hidden="true" />}
         </button>
         {open && (
           <div className={`${styles.panel} ${styles.panelHelp}`}>
             <p className={styles.panelHead}>{t('Help & support')}</p>
-            <MenuItem
-              icon={<PAGE_ICONS.whatsNew size={15} />}
-              label={t("What's new")}
-              to="/whats-new"
-              trailing={unread ? <span className={styles.itemDot} aria-hidden="true" /> : undefined}
-              onSelect={close} />
             <MenuItem
               icon={<BookOpen size={15} />}
               label={t('Switch to Classic')}
@@ -252,13 +212,6 @@ function HelpMenu() {
               sameTab
               onSelect={close}
             />
-            {showProjectLinks && <MenuItem
-              icon={<IconWithBadge base={<Bug size={16} />} badge={<GithubMark />} />}
-              label={t('Report Issue on GitHub')} href={reportHref} onSelect={close} />}
-            {showProjectLinks && <MenuItem
-              icon={<IconWithBadge base={<Bug size={16} />} badge={<DiscordMark />} />}
-              label={t('Report Issue on Discord')} href={HELP_LINKS.discord} onSelect={close} />}
-            {showProjectLinks && <MenuItem icon={<DiscordMark size={15} />} label={t('Ask in Discord')} href={HELP_LINKS.discord} onSelect={close} />}
             {hostSupport && <MenuItem icon={<LifeBuoy size={15} />} label={me.support?.label || t('Contact support')} href={hostSupport} onSelect={close} />}
             {canDownloadSupportPack(me) && <MenuItem
               icon={<FileArchive size={15} />}
@@ -271,8 +224,7 @@ function HelpMenu() {
                 {packMessage}
               </p>
             )}
-            <MenuItem icon={<BookOpen size={15} />} label={t('Documentation')} href={HELP_LINKS.docs} onSelect={close} />
-            {showProjectLinks && <MenuItem icon={<KofiMark size={16} />} label={t('Support on Ko-fi →')} href={KOFI_URL} onSelect={close} />}
+            <MenuItem icon={<BookOpen size={15} />} label={t('Documentation')} href={DOCS_URL} onSelect={close} />
           </div>
         )}
       </div>

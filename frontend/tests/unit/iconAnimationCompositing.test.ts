@@ -325,7 +325,7 @@ export function svgRootComponents(tsx: string): Set<string> {
 
 /** Lowercase SVG tags. The invariant is about SVG ELEMENTS, not only SVG roots:
  *  a compositor animation on a `<path>` inside a hand-written mark has the same
- *  defect. `KofiMark` already puts classes on its `<path>`s. */
+ *  defect. */
 const SVG_TAGS = [
   'svg', 'path', 'g', 'circle', 'ellipse', 'line', 'polygon', 'polyline', 'rect',
   'text', 'tspan', 'use', 'defs', 'mask', 'clipPath', 'symbol', 'marker', 'image',
@@ -774,9 +774,7 @@ describe('CSS analysis', () => {
   test('reads the real HelpBanner keyframes', () => {
     const css = readFileSync(resolve(SRC, 'components', 'HelpBanner.module.css'), 'utf8');
     const { compositor } = keyframeNames(css);
-    assert.ok(compositor.has('hbNudge'), `hbNudge missing from ${[...compositor].join(', ')}`);
-    assert.ok(compositor.has('hbSlideDown'));
-    assert.ok(animatedClassNames(css).has('arrow'), 'the .arrow class should still carry the nudge');
+    assert.ok(compositor.has('hbSlideDown'), `hbSlideDown missing from ${[...compositor].join(', ')}`);
   });
 });
 
@@ -880,33 +878,5 @@ describe('every animation wrapper keeps the contract that makes it safe', () => 
     // the mirror of the main gate: the class must not also be reachable on an
     // SVG somewhere else in the tree
     assert.deepEqual(REAL_VIOLATIONS, []);
-  });
-});
-
-describe('the announcement banner nudge specifically', () => {
-  const tsx = readFileSync(resolve(SRC, 'components', 'AnnouncementBanner.tsx'), 'utf8');
-
-  test('puts the nudge on a wrapper, not on <ArrowUpRight>', () => {
-    const arrowIndex = tsx.indexOf('<ArrowUpRight');
-    const attrs = openingTagAttributes(tsx, arrowIndex);
-    assert.ok(attrs !== null, 'no <ArrowUpRight> in AnnouncementBanner.tsx any more');
-    assert.ok(
-      !attrs.includes('styles.arrow'),
-      `the nudge is still on the SVG itself: <ArrowUpRight${attrs}>`,
-    );
-    assert.ok(
-      /<span className=\{styles\.arrow\}>/.test(tsx),
-      'expected a <span className={styles.arrow}> wrapper carrying the animation',
-    );
-    assert.ok(attrs.includes('aria-hidden="true"'), 'the icon must stay decorative');
-    assert.ok(attrs.includes('focusable={false}'), 'the icon must stay out of the tab order');
-  });
-
-  test('reduced motion still switches the nudge off', () => {
-    const css = readFileSync(resolve(SRC, 'components', 'HelpBanner.module.css'), 'utf8');
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    assert.ok(reduced.length > 0, 'the reduced-motion block disappeared');
-    assert.ok(/\.arrow\s*\{[^}]*animation:\s*none/.test(reduced), '.arrow no longer honours reduced motion');
-    assert.ok(/\.banner\s*\{[^}]*animation:\s*none/.test(reduced), '.banner no longer honours reduced motion');
   });
 });

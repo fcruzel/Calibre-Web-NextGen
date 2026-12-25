@@ -31,6 +31,12 @@ Newest last. Add an entry here with each change that someone using the app would
 - **Frontend hot reload against a running server, for development.** With `CWNG_DEV_BACKEND` set to the server's address, `npm run dev` serves the new UI's source with hot reload and forwards everything else to that server. See [`DEVELOPMENT.md`](DEVELOPMENT.md).
 - **The Docker image is built from this fork** by GitHub Actions and published as `ghcr.io/fcruzel/calibre-web-nextgen`.
 
+### Changed (fork identity)
+
+- **Update checks and links point at this fork.** "Update available" looks at this fork's releases (and stays quiet until there is one), "Update now" names this fork's image, the Help menu's Documentation opens this README, and requests to Wikidata and cover sites identify this fork.
+
 ### Removed
 
 - **Upstream project material:** README images, the wiki and its generator, the release history and changelog-fragment process, maintainers' working notes and audit findings (the important points are in [`DEVELOPMENT.md`](DEVELOPMENT.md)), upstream's website and feedback-server code, community documents, and upstream's GitHub automation. None of it is part of the running app.
+- **What's New and its release notes.** The page, its entry in the Help menu and the unread dot are gone, along with about 330 KB of release-note text the app loaded on every page.
+- **Upstream promotion and issue reporting.** No Ko-fi links or banner, no "report an issue" banner, no links to upstream's GitHub tracker or Discord in the Help menu, the crash page or the classic error page, and no feedback popup in the classic interface (it sent feedback to upstream's server, which the security policy no longer allows). A support link set by an administrator still shows, for every account.

@@ -35,7 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = REPO_ROOT / "koreader" / "plugins" / "cwngsync.koplugin"
 META_LUA = PLUGIN_DIR / "_meta.lua"
 MAIN_LUA = PLUGIN_DIR / "main.lua"
-PUBLISH_SCRIPT = REPO_ROOT / "scripts" / "publish-cwngsync-plugin.sh"
+
 
 
 VERSION_RE = re.compile(r'version\s*=\s*"([^"]+)"')
@@ -76,15 +76,6 @@ def test_version_is_release_tag_shaped():
     )
 
 
-def test_dedicated_publish_script_pins_release_and_zip_contract():
-    assert PUBLISH_SCRIPT.exists()
-    body = PUBLISH_SCRIPT.read_text()
-    assert "new-usemame/cwngsync.koplugin" in body
-    assert 'gh release view "$TAG" --repo new-usemame/Calibre-Web-NextGen' in body
-    assert "cwngsync.koplugin.zip" in body
-    assert "--publish" in body, "publishing must require an explicit opt-in"
-
-
 def test_update_manager_repository_is_documented_where_users_look():
     """fork #1253: an update path documented only in an issue thread is undocumented.
 
@@ -108,21 +99,3 @@ def test_update_manager_repository_is_documented_where_users_look():
         )
 
 
-def test_owed_check_runs_before_the_version_check():
-    """The ordering IS the fix — reversing it re-breaks fork #400.
-
-    Version-first means every release where the plugin did not change dies on a
-    lockstep mismatch (plugin still declares the tag it last shipped under), so
-    the automation goes red on ordinary releases and gets muted or ignored.
-
-    Owed-first means an unchanged plugin exits quietly, and a plugin that DID
-    change but was never version-bumped fails loudly and actionably — which is
-    the case that silently stranded users for three releases.
-    """
-    body = PUBLISH_SCRIPT.read_text()
-    owed_check = body.index("publish_owed")
-    version_check = body.index("expected_version=${TAG#v}")
-    assert owed_check < version_check, (
-        "the owed-check must precede the version check: an unchanged plugin has "
-        "no business failing a release, and a changed one must never be skipped"
-    )

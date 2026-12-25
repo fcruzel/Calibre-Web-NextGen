@@ -268,7 +268,7 @@ class TestForkUrlInOpdsXml182:
         )
         with open(path, encoding="utf-8") as fh:
             body = fh.read()
-        assert "new-usemame/Calibre-Web-NextGen" in body, (
+        assert "fcruzel/Calibre-Web-NextGen" in body, (
             "feed.xml must advertise the fork URL in its <author><uri>"
         )
 
@@ -280,7 +280,7 @@ class TestForkUrlInOpdsXml182:
         )
         with open(path, encoding="utf-8") as fh:
             body = fh.read()
-        assert "new-usemame/Calibre-Web-NextGen" in body, (
+        assert "fcruzel/Calibre-Web-NextGen" in body, (
             "index.xml must advertise the fork URL in its <author><uri>"
         )
 
@@ -294,7 +294,7 @@ class TestForkUrlInOpdsXml182:
         )
         with open(path, encoding="utf-8") as fh:
             body = fh.read()
-        assert "new-usemame/Calibre-Web-NextGen" in body, (
+        assert "fcruzel/Calibre-Web-NextGen" in body, (
             "osd.xml <Contact> must point at the fork tracker"
         )
 

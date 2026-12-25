@@ -240,14 +240,15 @@ def test_classic_support_link_renders_project_or_host_destination(compact):
     ))
     assert template.render(support_destinations=no_replacement, compact=compact).strip() == ""
 
+    # The project's own support link is gone: a configured host link always shows.
     defaults = support_policy(SimpleNamespace(
         config_show_project_support=True,
-        config_support_url="https://club.example/hidden-while-defaults-are-on",
+        config_support_url="https://club.example/help",
         config_support_label="Host",
     ))
-    project_link = template.render(support_destinations=defaults, compact=compact)
-    assert "href=\"https://ko-fi.com/calibrewebnextgen\"" in project_link
-    assert "hidden-while-defaults-are-on" not in project_link
+    host_link = template.render(support_destinations=defaults, compact=compact)
+    assert 'href="https://club.example/help"' in host_link
+    assert "ko-fi.com" not in host_link
 
 
 def test_support_configuration_migration_is_idempotent_and_preserves_legacy_row():

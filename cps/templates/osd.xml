@@ -4,7 +4,7 @@
    <ShortName>{{instance}}</ShortName>
    <Description>{{_('Calibre-Web NextGen eBook Catalog')}}</Description>
    <Developer>CrocodileStick</Developer>
-   <Contact>https://github.com/new-usemame/Calibre-Web-NextGen</Contact>
+   <Contact>https://github.com/fcruzel/Calibre-Web-NextGen</Contact>
    {#- Both templates use the query form, built by opds_search_url_template()
        in cps/opds.py so ``{searchTerms}`` sits after any ``?lang=xx`` the
        request carries (#160). Not the path form: a literal ``+`` in a path

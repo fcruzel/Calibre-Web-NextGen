@@ -1,19 +1,14 @@
-import { useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
-import { Library, LifeBuoy, ArrowUpRight, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Library, X } from 'lucide-react';
 import { useT, type TFunction } from '../lib/i18n';
 import { prioritizeAnnouncements } from '../lib/announcementQueue';
 import { useDismissMyLibraryIntro, useMe } from '../lib/queries';
 import type { Me } from '../lib/api';
-import { showsProjectSupport } from '../lib/permissions';
-import { KofiMark, KOFI_URL } from './KofiMark';
 import styles from './HelpBanner.module.css';
 
 const DISMISS_KEY_PREFIX = 'cwng_banner_dismissed:';
-const SUPPORT_PITCH = 'Support us on Ko-fi!';
-const SUPPORT_LINK_LABEL = 'Open Ko-fi →';
 
-type AnnouncementVariant = 'help' | 'support';
-type AnnouncementClickAction = 'open-url-and-dismiss';
+type AnnouncementVariant = 'help';
 
 interface Announcement {
   id: string;
@@ -23,8 +18,6 @@ interface Announcement {
   variant: AnnouncementVariant;
   dismissLabel: string;
   legacyDismissKey?: string;
-  clickAction?: AnnouncementClickAction;
-  url?: string;
   eligible?: (me?: Me | null) => boolean;
   serverDismiss?: boolean;
   surfaceClass?: string;
@@ -37,8 +30,8 @@ interface Announcement {
  * APPEND its new entry after every older entry in that channel: the last-declared
  * entry is deterministically the only one allowed into the queue, regardless of
  * whether an older entry was dismissed. Do not replace or reuse its `id`.
- * Dismissal remains per-id, so dismissing `kofi-support-v1` will NOT pre-dismiss a
- * later `kofi-support-v2`; the new ID gets its own fresh showing and queues at its
+ * Dismissal remains per-id, so dismissing `example-v1` will NOT pre-dismiss a
+ * later `example-v2`; the new ID gets its own fresh showing and queues at its
  * own priority. */
 const ANNOUNCEMENTS: readonly Announcement[] = [
   {
@@ -60,51 +53,6 @@ const ANNOUNCEMENTS: readonly Announcement[] = [
               ? t('The shared library holds every book once — My Library is your own selection. Nothing is gone: every book, new arrivals included, is under Global Library in the menu.')
               : t('The shared library holds every book once — My Library is your own selection. Nothing is gone: your administrator manages what enters it.')}
           </span>
-        </span>
-      </>
-    ),
-  },
-  {
-    id: 'kofi-support-v1',
-    priority: 100,
-    channel: 'kofi',
-    variant: 'support',
-    dismissLabel: 'Dismiss Ko-fi support message',
-    legacyDismissKey: 'cwng_kofi_banner_dismissed_v1',
-    clickAction: 'open-url-and-dismiss',
-    url: KOFI_URL,
-    eligible: showsProjectSupport,
-    content: (t) => (
-      <>
-        <span className={styles.supportIconWrap}><KofiMark /></span>
-        <span className={`${styles.text} ${styles.supportText}`}>
-          <span className={styles.pitch}>{t(SUPPORT_PITCH)}</span>
-          <span className={styles.supportLink}>{t(SUPPORT_LINK_LABEL)}</span>
-        </span>
-      </>
-    ),
-  },
-  {
-    id: 'help-announcement-v1',
-    priority: 200,
-    variant: 'help',
-    dismissLabel: 'Dismiss help announcement',
-    legacyDismissKey: 'cwng_help_banner_dismissed_v1',
-    content: (t) => (
-      <>
-        <span className={styles.iconWrap}>
-          <LifeBuoy size={17} aria-hidden="true" focusable={false} />
-        </span>
-        <span className={styles.text}>
-          {t('Need to report an issue? Try the new')} <span className={styles.helpTarget}><strong>{t('Help menu')}</strong>
-          {/* The nudge belongs on this wrapper, NOT on the icon: in Chrome a
-              transform animation targeting an SVG element cannot be composited
-              and runs on the main thread on every route. See HelpBanner.module.css
-              `.arrow`, and frontend/tests/unit/iconAnimationCompositing.test.ts
-              which fails if the class moves back onto the SVG. */}
-          <span className={styles.arrow}>
-            <ArrowUpRight size={15} aria-hidden="true" focusable={false} />
-          </span></span>
         </span>
       </>
     ),
@@ -174,41 +122,17 @@ export function AnnouncementBanner() {
     finish();
   };
 
-  const activate = (event: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (announcement.clickAction !== 'open-url-and-dismiss' || !announcement.url) return;
-    event.preventDefault();
-    window.open(announcement.url, '_blank', 'noopener,noreferrer');
-    dismiss(event.detail === 0);
-  };
-
-  const activateFromAuxClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (event.button === 1) activate(event);
-  };
 
   const content = announcement.content(t, me);
-  const variantClass = announcement.variant === 'support' ? styles.supportBanner : '';
   const surfaceClass = announcement.surfaceClass ? ` ${announcement.surfaceClass}` : '';
 
   return (
     <div
-      className={`${styles.banner} ${variantClass}`}
+      className={styles.banner}
       role="status"
       data-announcement-id={announcement.id}
     >
-      {announcement.clickAction === 'open-url-and-dismiss' && announcement.url ? (
-        <a
-          className={`${styles.bannerSurface}${surfaceClass} ${styles.clickableSurface}`}
-          href={announcement.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={activate}
-          onAuxClick={activateFromAuxClick}
-        >
-          {content}
-        </a>
-      ) : (
-        <div className={`${styles.bannerSurface}${surfaceClass}`}>{content}</div>
-      )}
+      <div className={`${styles.bannerSurface}${surfaceClass}`}>{content}</div>
       <button
         type="button"
         className={styles.close}

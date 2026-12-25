@@ -359,35 +359,3 @@ test('book-card destinations are sibling tab stops; selection remains one toggle
     }
   }
 });
-
-test('clickable announcement is a link with a sibling dismiss button', async ({ page }) => {
-  await page.goto('/app');
-  // The My Library intro occupies the same status slot ahead of the Ko-fi
-  // banner in the queue; on a shared/long-lived server it may or may not still
-  // be standing. Dismiss it (idempotent) so the banner under test always shows.
-  const csrf = await page.request.get('/api/v1/auth/csrf');
-  if (csrf.ok()) {
-    const { csrf_token } = (await csrf.json()) as { csrf_token: string };
-    await page.request.post('/api/v1/account/my-library-intro/dismiss', {
-      headers: { 'X-CSRFToken': csrf_token },
-    }).catch(() => undefined);
-  }
-  await page.evaluate(() => {
-    localStorage.setItem('cwng_banner_dismissed:help-announcement-v1', '1');
-    localStorage.removeItem('cwng_banner_dismissed:kofi-support-v1');
-    localStorage.removeItem('cwng_kofi_banner_dismissed_v1');
-  });
-  await page.reload();
-
-  const banner = page.locator('[data-announcement-id="kofi-support-v1"]');
-  const link = banner.getByRole('link', { name: /Support us on Ko-fi!.*Open Ko-fi/ });
-  const dismissButton = banner.getByRole('button', { name: 'Dismiss Ko-fi support message' });
-  await expect(link).toBeVisible();
-  await expect(link.locator(
-    'a, button, input, select, textarea, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])',
-  )).toHaveCount(0);
-  await link.focus();
-  await page.keyboard.press('Tab');
-  await expect(dismissButton).toBeFocused();
-  await axeScan(page, 'announcement-kofi');
-});

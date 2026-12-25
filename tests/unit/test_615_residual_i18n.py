@@ -19,13 +19,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Release-note copy lives in the SPA but is deliberately English: the page says
-# so in its own body ("The interface is translated into your language; these
-# update notes are written in English."), and the whats-new-populate skill
-# rewrites this file on every release. Gating it would put a French-translation
-# step in front of the release train for text we don't translate anyway.
-RELEASE_NOTE_SOURCE = "data/whatsNew.ts"
-
 # Placeholders the SPA substitutes at render time, e.g. "{count} files queued".
 _PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}")
 
@@ -67,7 +60,7 @@ def _spa_chrome_keys():
     frontend happens to spell the call. Deriving it from ``t()`` call sites
     alone is what let #1223 through: a string only counts there if its literal
     sits at the call, so anything data-authored or computed is invisible —
-    the filter-operator list, theme and sort names, the Ko-fi banner and the
+    the filter-operator list, theme and sort names, banners and the
     What's New buttons all render through a variable. 89 anchored strings were
     unchecked that way, and fr/nl certified 732/732 with 43 and 76 of them
     still English. #1221 was the same drift in miniature (system shelf names
@@ -81,12 +74,7 @@ def _spa_chrome_keys():
     button labels beside it are anchored, so they are gated like any chrome.
     """
     keys = _load_extractor().extract_frontend_keys()
-    frontend = {
-        msgid
-        for msgid, sources in keys.items()
-        if not all(src == RELEASE_NOTE_SOURCE for src in sources)
-    }
-    return frontend | _anchored_spa_msgids()
+    return set(keys) | _anchored_spa_msgids()
 
 
 def _live_catalog(locale):

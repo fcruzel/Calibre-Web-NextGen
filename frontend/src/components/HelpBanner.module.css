@@ -27,15 +27,7 @@
   color: inherit;
 }
 
-.clickableSurface {
-  cursor: pointer;
-  text-decoration: none;
-}
 
-.clickableSurface:focus-visible {
-  outline: 2px solid var(--hb-focus);
-  outline-offset: -3px;
-}
 
 /* Library-intro announcement: a title plus a full explanation scans better as
    a left-aligned block than as centered lines, and the start edge lines up
@@ -93,29 +85,7 @@
   color: var(--hb-icon);
 }
 
-.supportBanner {
-  --hb-bg-start: var(--hb-support-bg-start);
-  --hb-bg-mid: var(--hb-support-bg-mid);
-  --hb-bg-end: var(--hb-support-bg-end);
-  --hb-edge: var(--hb-support-edge);
-  --hb-text: var(--hb-support-text);
-  --hb-strong: var(--hb-support-strong);
-  --hb-icon: var(--hb-support-icon);
-  --hb-link-hover: var(--hb-support-link-hover);
-  background: linear-gradient(90deg, var(--hb-bg-start) 0%, var(--hb-bg-mid) 58%, var(--hb-bg-end) 100%);
-  border-bottom: none;
-  outline: 1px solid var(--hb-edge);
-  outline-offset: -1px;
-  box-shadow: none;
-}
 
-.supportIconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  color: var(--hb-icon);
-}
 
 .text {
   display: inline-flex;
@@ -132,65 +102,11 @@
   font-weight: var(--fw-semi);
 }
 
-/* The arrow belongs to these words, so they wrap together. */
-.helpTarget { display: inline-flex; align-items: center; gap: var(--sp-1); }
 
-.supportText {
-  flex-wrap: nowrap;
-  gap: var(--sp-2);
-  white-space: nowrap;
-}
 
-.pitch {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.supportLink {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  min-height: 24px;
-  color: var(--hb-icon);
-  font-weight: var(--fw-semi);
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
-}
 
-.supportLink:hover {
-  color: var(--hb-link-hover);
-  text-decoration-color: currentColor;
-}
 
-/* Lives on a WRAPPER element, never on the icon itself. A keyframe animation
-   whose target is an SVG element does not get a compositor layer (measured in
-   Chrome), so it falls back to the main thread for as long as it is mounted --
-   style recalc,
-   prepaint, layerize and commit every frame, on every route, whether or not
-   anything is on screen. Measured on this nudge, mobile 390x844@3 at 20x CPU
-   throttle over one identical 20s scroll: 1,169 style recalcs and 22 dropped
-   frames with it running, and 0 recalcs / 1 dropped frame with it cancelled.
-   A separate control ran the SAME keyframes on a plain <div>: Chrome reported
-   has_compositor_animation on 809/809 frames and 1 main-thread frame in 13.5s.
-   `display: inline-flex` is what makes this box shrink-wrap the glyph, so the
-   rendered geometry is unchanged. */
-.arrow {
-  display: inline-flex;
-  align-items: center;
-  color: var(--hb-icon);
-  flex: none;
-  animation: hbNudge 1.8s var(--ease) infinite;
-}
-
-@keyframes hbNudge {
-  0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(2px, -2px); }
-}
 
 .close {
   position: absolute;
@@ -268,19 +184,9 @@
     font-size: var(--fs-xs);
   }
 
-  .supportBanner .bannerSurface {
-    gap: var(--sp-2);
-    padding-left: var(--sp-3);
-    padding-right: 42px;
-  }
 
-  .supportText {
-    justify-content: flex-start;
-    flex: 1 1 auto;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .banner { animation: none; }
-  .arrow { animation: none; }
 }

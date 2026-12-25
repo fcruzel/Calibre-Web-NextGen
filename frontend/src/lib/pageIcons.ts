@@ -1,7 +1,7 @@
 import {
   Archive, BookCopy, BookPlus, Building2, Files, FileType, Flame, Globe, Highlighter, Image,
   Info, Languages, Layers, Library, ListChecks, Pencil, SearchX, Shuffle, SlidersHorizontal,
-  Smartphone, Sparkles, Star, Table2, Tag, UploadCloud, Usb, User, Users, Wand2,
+  Smartphone, Star, Table2, Tag, UploadCloud, Usb, User, Users, Wand2,
 } from 'lucide-react';
 
 /** One icon per page (#1415). The menus and the page headers both read it from
@@ -29,7 +29,6 @@ export const PAGE_ICONS = {
   duplicates: Files,
   tasks: ListChecks,
   about: Info,
-  whatsNew: Sparkles,
   search: SlidersHorizontal,
   account: User,
   devices: Smartphone,

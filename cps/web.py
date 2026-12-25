@@ -184,16 +184,9 @@ def add_security_headers(resp):
         # the SPA can still frame /read/<id>/pdf.
         csp += "; frame-src " + ' '.join(
             [src for src in default_src if not src.startswith("'unsafe-")] + ["blob:"])
-    # #60: the switched-back-to-Classic feedback popup (layout.html) POSTs to our
-    # first-party feedback endpoint (a Cloudflare Worker on a different origin).
-    # Without an explicit connect-src, fetch()/XHR fall back to default-src 'self'
-    # and the browser blocks the cross-origin POST, so feedback never leaves the
-    # page. Mirror default-src's host list ('self' + configured trusted hosts) so
-    # existing same-origin / reverse-proxy XHR is unchanged, then add just that one
-    # endpoint. connect-src governs fetch/XHR/WebSocket/EventSource only — it does
-    # not widen the script or object surface.
+    # fetch/XHR/WebSocket stay on this server and the configured trusted hosts.
     connect_src = ([host.strip() for host in config.config_trustedhosts.split(',') if host] +
-                   ["'self'", "https://app.calibrewebnextgen.com"])
+                   ["'self'"])
     csp += "; connect-src " + ' '.join(connect_src)
     csp += "; object-src 'none';"
     resp.headers['Content-Security-Policy'] = csp

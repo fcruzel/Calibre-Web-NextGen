@@ -44,7 +44,7 @@ class Wikidata(Metadata):
     SEARCH_LIMIT = 5
     REQUEST_TIMEOUT = 10
     HEADERS = {
-        "User-Agent": f"{constants.USER_AGENT} (https://github.com/new-usemame/Calibre-Web-NextGen)",
+        "User-Agent": f"{constants.USER_AGENT} (https://github.com/fcruzel/Calibre-Web-NextGen)",
     }
 
     def search(

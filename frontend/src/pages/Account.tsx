@@ -760,7 +760,7 @@ export function Account() {
         <div className={styles.deviceActions}>
           <a href={apiUrl('/api/v1/annotations?format=markdown&download=1')} download className={styles.pairLink}>{t('Download Markdown')}</a>
           <a href={apiUrl('/api/v1/annotations?download=1')} download className={styles.pairLink}>{t('Download JSON')}</a>
-          <a href="https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/highlights-export.md"
+          <a href="https://github.com/fcruzel/Calibre-Web-NextGen/blob/main/docs/highlights-export.md"
             target="_blank" rel="noreferrer" className={styles.pairLink}>{t('Fetch them from a script')}</a>
         </div>
       </section>

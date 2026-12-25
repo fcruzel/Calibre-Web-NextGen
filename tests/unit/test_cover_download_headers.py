@@ -47,7 +47,7 @@ def test_save_cover_from_url_sends_the_identifying_headers(helper, monkeypatch, 
     assert ok is False
     assert seen["headers"] == cover_fetch_headers()
     assert seen["headers"]["User-Agent"].startswith(helper.constants.USER_AGENT)
-    assert seen["headers"]["User-Agent"].endswith("(+https://github.com/new-usemame/calibre-web-nextgen)")
+    assert seen["headers"]["User-Agent"].endswith("(+https://github.com/fcruzel/calibre-web-nextgen)")
 
 
 def test_personal_cover_url_sends_the_identifying_headers(monkeypatch):

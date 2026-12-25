@@ -38,7 +38,6 @@ import { Table } from './pages/Table';
 import { Duplicates } from './pages/Duplicates';
 import { CcBrowse } from './pages/CcBrowse';
 import { Annotations } from './pages/Annotations';
-import { WhatsNew } from './pages/WhatsNew';
 import { MagicShelf } from './pages/MagicShelf';
 import { MagicShelfView } from './pages/MagicShelfView';
 import { GlobalLibrary } from './pages/GlobalLibrary';
@@ -319,7 +318,6 @@ export function App() {
           </Route>
 
           {/* Info pages */}
-          <Route path={SPA_ROUTES.whatsNew}>{() => <WhatsNew />}</Route>
           <Route path={SPA_ROUTES.about}>{() => <About />}</Route>
           <Route path={SPA_ROUTES.tasks}>{() => <Tasks />}</Route>
           <Route path={SPA_ROUTES.table}>{() => <Table />}</Route>

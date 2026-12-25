@@ -20,7 +20,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = REPO_ROOT / "pyproject.toml"
 
-FORK_REPO = "https://github.com/new-usemame/Calibre-Web-NextGen"
+FORK_REPO = "https://github.com/fcruzel/Calibre-Web-NextGen"
 UPSTREAMS = ("crocodilestick/Calibre-Web-Automated", "janeczku/calibre-web")
 
 
