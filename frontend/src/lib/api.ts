@@ -1,5 +1,5 @@
 /* Typed fetch helpers — same-origin, credentials included. */
-import { noteConnection } from './connection';
+import { noteConnection } from './connection.ts';
 
 declare global {
   interface Window { __CWNG_PREFIX__?: string; }
